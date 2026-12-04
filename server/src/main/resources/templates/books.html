@@ -6,7 +6,22 @@
 
 <main class="container">
     <h1>图书浏览</h1>
-    <p class="tip">项目骨架已启动。图书数据接口和 DAO 待接入。</p>
+    <form method="get" th:action="@{/web/books}" class="search-row">
+        <input type="search" name="keyword" th:value="${keyword}" placeholder="书名 / 书号 / 作者 / 关键字"/>
+        <button type="submit">搜索</button>
+    </form>
+    <div class="book-grid">
+        <article class="book-card" th:each="b : ${books}">
+            <h2><a th:href="@{/web/books/{id}(id=${b.bookId})}" th:text="${b.title}">书名</a></h2>
+            <p class="meta" th:text="${b.isbn}">ISBN</p>
+            <p th:text="${b.publisherName}">出版社</p>
+            <p>
+                <span th:text="'¥' + ${b.price}">价格</span>
+                · 库存 <span th:text="${b.stockQty}">0</span>
+            </p>
+        </article>
+    </div>
+    <p class="tip" th:if="${#lists.isEmpty(books)}">暂无在售图书</p>
     <p>
         <a class="button" th:href="@{/web/login}">顾客登录</a>
         <a class="button secondary" th:href="@{/web/register}">注册</a>

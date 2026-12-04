@@ -1,6 +1,8 @@
 spring:
   application:
     name: bookstore-server
+  profiles:
+    active: local
   datasource:
     url: jdbc:mysql://localhost:3306/bookstore?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8&rewriteBatchedStatements=true
     username: ${DB_USER:bookstore_app}
@@ -34,3 +36,6 @@ server:
 logging:
   level:
     com.example.bookstore: INFO
+
+bookstore:
+  skip-api-auth: false

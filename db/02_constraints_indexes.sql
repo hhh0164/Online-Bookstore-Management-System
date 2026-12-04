@@ -1,2 +1,4 @@
--- 02_constraints_indexes.sql
--- M1 阶段补齐外键、CHECK、唯一索引和普通索引。
+USE bookstore;
+
+-- 主键、外键、CHECK、常用索引已在 01_schema.sql 中创建。
+-- 本文件保留给模式冻结后的增量约束（如新增联合唯一、性能索引等）。

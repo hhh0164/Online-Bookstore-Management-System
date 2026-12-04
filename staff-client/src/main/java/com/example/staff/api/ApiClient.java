@@ -2,78 +2,229 @@ package com.example.staff.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-/**
- * 店员客户端的 HTTP/JSON 入口。
- * 通过 CookieManager 自动保存 JSESSIONID，不保存数据库口令。
- */
 public class ApiClient {
 
     private final String baseUrl;
-    private final HttpClient httpClient;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient http;
+    private final ObjectMapper mapper;
 
     public ApiClient(String baseUrl) {
-        this.baseUrl = baseUrl.endsWith("/")
-                ? baseUrl.substring(0, baseUrl.length() - 1)
-                : baseUrl;
-        this.httpClient = HttpClient.newBuilder()
+        this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.http = HttpClient.newBuilder()
                 .cookieHandler(new CookieManager())
-                .connectTimeout(Duration.ofSeconds(5))
+                .connectTimeout(Duration.ofSeconds(10))
                 .build();
+        this.mapper = new ObjectMapper().registerModule(new JavaTimeModule());
     }
 
-    public JsonNode get(String path) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + path))
-                .timeout(Duration.ofSeconds(10))
-                .GET()
-                .build();
-        return send(request);
+    public StaffUser login(String loginId, String password) throws IOException, InterruptedException {
+        JsonNode data = post("/api/auth/login", Map.of("loginId", loginId, "password", password));
+        return new StaffUser(
+                data.get("staffId").asLong(),
+                data.get("loginId").asText(),
+                data.get("name").asText(),
+                data.get("role").asText());
     }
 
-    public JsonNode post(String path, Object body) throws IOException, InterruptedException {
-        String json = objectMapper.writeValueAsString(body);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + path))
-                .timeout(Duration.ofSeconds(10))
-                .header("Content-Type", "application/json; charset=UTF-8")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-        return send(request);
-    }
-
-    public JsonNode login(String loginId, String password)
-            throws IOException, InterruptedException {
-        return post("/api/auth/login", Map.of(
-                "loginId", loginId,
-                "password", password));
-    }
-
-    private JsonNode send(HttpRequest request) throws IOException, InterruptedException {
-        HttpResponse<String> response = httpClient.send(
-                request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            String message = response.body();
-            try {
-                JsonNode error = objectMapper.readTree(response.body());
-                if (error.hasNonNull("message")) {
-                    message = error.get("message").asText();
-                }
-            } catch (Exception ignored) {
-                // 非 JSON 错误体直接使用原文。
-            }
-            throw new ApiException(response.statusCode(), message);
+    public List<BookRow> listBooks(String keyword) throws IOException, InterruptedException {
+        String q = keyword == null || keyword.isBlank() ? "" : "?keyword=" + encode(keyword) + "&size=50";
+        JsonNode page = getData("/api/books" + q);
+        List<BookRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new BookRow(
+                    n.get("bookId").asLong(),
+                    n.get("isbn").asText(),
+                    n.get("title").asText(),
+                    n.hasNonNull("stockQty") ? n.get("stockQty").asInt() : 0,
+                    n.hasNonNull("price") ? n.get("price").decimalValue() : BigDecimal.ZERO));
         }
-        return objectMapper.readTree(response.body());
+        return rows;
+    }
+
+    public List<InventoryRow> listInventory(boolean lowStockOnly)
+            throws IOException, InterruptedException {
+        String path = "/api/inventory?size=100";
+        if (lowStockOnly) {
+            path += "&lowStock=true";
+        }
+        JsonNode page = getData(path);
+        return mapInventory(page.get("items"));
+    }
+
+    public void adjustInventory(long bookId, int changeQty) throws IOException, InterruptedException {
+        post("/api/inventory/" + bookId + "/adjust", Map.of("changeQty", changeQty, "reason", "店员调整"));
+    }
+
+    public List<ShortageRow> listShortages(String status) throws IOException, InterruptedException {
+        String path = "/api/shortages?size=100";
+        if (status != null && !status.isBlank()) {
+            path += "&status=" + encode(status);
+        }
+        JsonNode page = getData(path);
+        List<ShortageRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new ShortageRow(
+                    n.get("shortageId").asLong(),
+                    n.get("bookId").asLong(),
+                    n.get("isbn").asText(),
+                    n.get("title").asText(),
+                    n.get("quantity").asInt(),
+                    n.get("status").asText(),
+                    n.hasNonNull("customerName") ? n.get("customerName").asText() : ""));
+        }
+        return rows;
+    }
+
+    public long registerShortage(long bookId, int quantity, String note)
+            throws IOException, InterruptedException {
+        JsonNode data = post(
+                "/api/shortages",
+                Map.of("bookId", bookId, "quantity", quantity, "source", "MANUAL", "note", note));
+        return data.get("shortageId").asLong();
+    }
+
+    public PoCreated purchaseFromShortage(long shortageId, long supplierId, BigDecimal unitPrice)
+            throws IOException, InterruptedException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("supplierId", supplierId);
+        if (unitPrice != null) {
+            body.put("unitPrice", unitPrice);
+        }
+        body.put("expectedDate", LocalDate.now().plusDays(5).toString());
+        JsonNode data = post("/api/shortages/" + shortageId + "/purchase", body);
+        return new PoCreated(data.get("poId").asLong(), data.get("poNo").asText());
+    }
+
+    public List<PoRow> listPurchaseOrders() throws IOException, InterruptedException {
+        JsonNode page = getData("/api/purchase-orders?size=50");
+        List<PoRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new PoRow(
+                    n.get("poId").asLong(),
+                    n.get("poNo").asText(),
+                    n.get("supplierName").asText(),
+                    n.get("status").asText(),
+                    n.get("totalAmount").decimalValue()));
+        }
+        return rows;
+    }
+
+    public JsonNode getPurchaseOrderDetail(long poId) throws IOException, InterruptedException {
+        return getData("/api/purchase-orders/" + poId);
+    }
+
+    public ReceiveResult receivePurchase(long poId, List<ReceiveLine> lines)
+            throws IOException, InterruptedException {
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (ReceiveLine line : lines) {
+            items.add(Map.of("poItemId", line.poItemId(), "quantity", line.quantity()));
+        }
+        JsonNode data = post("/api/purchase-orders/" + poId + "/receive", Map.of("items", items, "note", "Swing到货"));
+        return new ReceiveResult(
+                data.get("receiptNo").asText(),
+                data.get("poStatus").asText());
+    }
+
+    public List<SupplierRow> listSuppliers() throws IOException, InterruptedException {
+        JsonNode page = getData("/api/suppliers?size=50&status=ACTIVE");
+        List<SupplierRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new SupplierRow(n.get("supplierId").asLong(), n.get("name").asText()));
+        }
+        return rows;
+    }
+
+    private List<InventoryRow> mapInventory(JsonNode items) {
+        List<InventoryRow> rows = new ArrayList<>();
+        for (JsonNode n : items) {
+            rows.add(new InventoryRow(
+                    n.get("bookId").asLong(),
+                    n.get("isbn").asText(),
+                    n.get("title").asText(),
+                    n.get("stockQty").asInt(),
+                    n.get("safetyStock").asInt()));
+        }
+        return rows;
+    }
+
+    private JsonNode getData(String path) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .GET()
+                .header("Accept", "application/json")
+                .build();
+        return send(req);
+    }
+
+    private JsonNode post(String path, Object body) throws IOException, InterruptedException {
+        String json = mapper.writeValueAsString(body);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .build();
+        return send(req);
+    }
+
+    private JsonNode send(HttpRequest req) throws IOException, InterruptedException {
+        HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        JsonNode root = mapper.readTree(resp.body());
+        String code = root.has("code") ? root.get("code").asText() : "OK";
+        if (resp.statusCode() == 401 || "UNAUTHORIZED".equals(code)) {
+            throw new ApiException("请先登录或 Session 已过期");
+        }
+        if (!"OK".equals(code)) {
+            String msg = root.has("message") ? root.get("message").asText() : "请求失败";
+            throw new ApiException(msg);
+        }
+        return root.get("data");
+    }
+
+    private static String encode(String s) {
+        return java.net.URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
+
+    public record StaffUser(long staffId, String loginId, String name, String role) {
+    }
+
+    public record BookRow(long bookId, String isbn, String title, int stockQty, BigDecimal price) {
+    }
+
+    public record InventoryRow(long bookId, String isbn, String title, int stockQty, int safetyStock) {
+    }
+
+    public record ShortageRow(
+            long shortageId, long bookId, String isbn, String title, int quantity, String status, String customerName) {
+    }
+
+    public record SupplierRow(long supplierId, String name) {
+    }
+
+    public record PoRow(long poId, String poNo, String supplierName, String status, BigDecimal totalAmount) {
+    }
+
+    public record PoCreated(long poId, String poNo) {
+    }
+
+    public record ReceiveLine(long poItemId, int quantity) {
+    }
+
+    public record ReceiveResult(String receiptNo, String poStatus) {
     }
 }

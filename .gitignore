@@ -20,6 +20,9 @@ db.properties
 *.log
 logs/
 
+# Local report notes (not for repo)
+docs/成员A-刘经纬-报告素材.md
+
 # Office temp files
 ~$*
 *.tmp

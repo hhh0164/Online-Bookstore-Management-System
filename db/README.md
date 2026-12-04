@@ -1,36 +1,30 @@
-# 数据库脚本
-
-脚本由数据库负责人按 [数据库设计](../docs/数据库设计.md) 在 M1 阶段补齐；当前为骨架占位。
+# 书店数据库脚本（实验 15 · 成员 A 主责）
 
 ## 执行顺序
 
-```text
-01_schema.sql
-02_constraints_indexes.sql
-03_views.sql
-04_procedures.sql
-05_triggers.sql
-06_seed.sql
-```
+在 Navicat 或 MySQL 客户端中依次执行（存储过程/触发器含 `DELIMITER`，不要用 Spring `spring.sql.init` 自动跑）：
 
-`07_rollback.sql` 只在开发/测试库使用，不要在生产/共享库执行。
+1. `00_create_database.sql`（仅需一次，需 CREATE 权限）
+2. `01_schema.sql`
+3. `02_constraints_indexes.sql`
+4. `03_views.sql`
+5. `04_procedures.sql`
+6. `05_triggers.sql`
+7. `06_seed.sql`
 
-## 归属
+开发环境重建：`07_rollback.sql` 后再从 `01` 开始。
 
-- A：图书、作者、关键字、出版社、丛书、库存、缺书、采购、到货、供应商相关表。
-- B：`staff`、`credit_level`、`customer`、`account_transaction`、`orders`、`order_item`、`shipment`、`shipment_item`、`audit_log` 及交易域过程/触发器。
+## 联调约定（成员 B）
 
-共享表结构变更先双方确认，再新增 `db/migrations/Vxx__描述.sql`。
+交易域表与种子在 `01`/`06` 中已包含基线，便于外键与 `shortage_request.customer_id` 联调。
 
-## 执行
+成员 A 冻结的跨域接口：
 
-```bash
-mysql -u bookstore_ddl -p bookstore < db/01_schema.sql
-mysql -u bookstore_ddl -p bookstore < db/02_constraints_indexes.sql
-mysql -u bookstore_ddl -p bookstore < db/03_views.sql
-mysql -u bookstore_ddl -p bookstore < db/04_procedures.sql
-mysql -u bookstore_ddl -p bookstore < db/05_triggers.sql
-mysql -u bookstore_ddl -p bookstore < db/06_seed.sql
-```
+- 视图 `v_book_stock`
+- 存储过程 `sp_deduct_stock`、`sp_add_stock`、`sp_register_shortage`
 
-存储过程脚本含 `DELIMITER`，用 MySQL CLI/Workbench 执行，不要交给 Spring Boot `spring.sql.init`。
+成员 B 在应用层调用上述过程；交易域存储过程由 B 在 `04_procedures_b.sql`（后续合并）或合并版 `04_procedures.sql` 中补充。
+
+## 个人联调库
+
+可与队友共用库名 `bookstore`，或在本地使用 `bookstore_a` 等别名：复制 `00_create_database.sql` 中的库名后整套脚本一致替换即可。

@@ -1,3 +1,50 @@
--- 07_rollback.sql
--- 仅用于开发/测试库回滚；生产/共享库不要执行。
--- M1 阶段按依赖逆序 DROP TRIGGER/PROCEDURE/VIEW/TABLE。
+USE bookstore;
+
+DROP VIEW IF EXISTS v_customer_consumption;
+DROP VIEW IF EXISTS v_order_shipping;
+DROP VIEW IF EXISTS v_customer_order_summary;
+DROP VIEW IF EXISTS v_open_shortage;
+DROP VIEW IF EXISTS v_supplier_catalog;
+DROP VIEW IF EXISTS v_stock_alert;
+DROP VIEW IF EXISTS v_book_stock;
+DROP VIEW IF EXISTS v_book_catalog;
+
+DROP PROCEDURE IF EXISTS sp_receive_purchase;
+DROP PROCEDURE IF EXISTS sp_create_purchase_order;
+DROP PROCEDURE IF EXISTS sp_generate_shortage_from_low_stock;
+DROP PROCEDURE IF EXISTS sp_register_shortage;
+DROP PROCEDURE IF EXISTS sp_deduct_stock;
+DROP PROCEDURE IF EXISTS sp_add_stock;
+
+DROP TRIGGER IF EXISTS trg_supplier_book_price_nonnegative_upd;
+DROP TRIGGER IF EXISTS trg_supplier_book_price_nonnegative;
+DROP TRIGGER IF EXISTS trg_shortage_no_duplicate_open;
+DROP TRIGGER IF EXISTS trg_inventory_nonnegative;
+DROP TRIGGER IF EXISTS trg_book_keyword_max10;
+DROP TRIGGER IF EXISTS trg_book_author_max4_upd;
+DROP TRIGGER IF EXISTS trg_book_author_max4;
+
+DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS account_transaction;
+DROP TABLE IF EXISTS shipment_item;
+DROP TABLE IF EXISTS shipment;
+DROP TABLE IF EXISTS order_item;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS purchase_receipt_item;
+DROP TABLE IF EXISTS purchase_receipt;
+DROP TABLE IF EXISTS shortage_request;
+DROP TABLE IF EXISTS purchase_order_item;
+DROP TABLE IF EXISTS purchase_order;
+DROP TABLE IF EXISTS customer;
+DROP TABLE IF EXISTS staff;
+DROP TABLE IF EXISTS credit_level;
+DROP TABLE IF EXISTS inventory;
+DROP TABLE IF EXISTS supplier_book;
+DROP TABLE IF EXISTS supplier;
+DROP TABLE IF EXISTS book_keyword;
+DROP TABLE IF EXISTS book_author;
+DROP TABLE IF EXISTS book;
+DROP TABLE IF EXISTS keyword;
+DROP TABLE IF EXISTS series;
+DROP TABLE IF EXISTS author;
+DROP TABLE IF EXISTS publisher;

@@ -4,33 +4,12 @@
 
 ## 技术路线
 
-- 后端：Java 21 + Spring Boot 3.5.16 + Spring MVC + Spring JDBC（`JdbcTemplate`）
+- 后端：Java 21 + Spring Boot 3.5.x + Spring MVC + Spring JDBC（`JdbcTemplate`）
 - 数据库：MySQL 8.0，使用视图、存储过程、触发器
 - 店员端：Java Swing 桌面客户端（C/S），通过 `/api/**` 调用后端
 - 顾客端：Thymeleaf + Bootstrap（B/S），通过 `/web/**` 访问
 - 认证：Session + `HandlerInterceptor` + BCrypt
 - 构建：Maven 多模块（`server` + `staff-client`）
-
-## 项目结构
-
-```text
-bookstore-parent/
-  pom.xml
-  server/          # Spring Boot 中间层 + 顾客 Thymeleaf
-  staff-client/    # Swing 店员客户端
-  db/              # 01_schema.sql … 07_rollback.sql（M1 补齐）
-  docs/            # 设计、接口、分工、运行文档
-```
-
-## 快速开始
-
-```bash
-mvn clean package
-java -jar server/target/bookstore-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
-java -jar staff-client/target/staff-client.jar
-```
-
-顾客端：`http://localhost:8080/web/books`。建库、配置和常见问题见 [开发与运行指南](docs/开发与运行指南.md)。
 
 ## 文档
 
@@ -44,3 +23,28 @@ java -jar staff-client/target/staff-client.jar
 - [综合实验报告模板](docs/综合实验报告模板.docx)
 
 快速开始：先按 [开发与运行指南](docs/开发与运行指南.md) 建库、启动后端和店员客户端。
+
+## 当前进度（成员 A）
+
+- `db/00`–`08`：建库、表结构、视图、供应链存储过程/触发器、种子与烟测脚本（实验 15）
+- `server/`：供应链 REST + 顾客图书浏览（Thymeleaf）+ 店员 Session 登录 + 实验 16 JDBC 示例
+- `docs/成员A-刘经纬-报告素材.md`：第三～八章与测试/演示要点（正式报告后写，无需现在截图）
+- `staff-client/`：店员 Swing（登录 + 图书/库存/缺书/采购到货），`CookieManager` 调 `/api/**`
+
+### 启动店员端
+
+1. 先启动 `BookstoreApplication`（后端 8080）。
+2. IDEA 运行 `com.example.staff.StaffClientApp`，或：
+
+```text
+mvn -pl staff-client package
+java -jar staff-client/target/staff-client-0.1.0-SNAPSHOT.jar
+```
+
+可选环境变量：`BOOKSTORE_API_URL`（默认 `http://localhost:8080`）。
+
+Navicat 执行顺序见 [db/README.md](db/README.md)。JDBC 示例需设置环境变量 `BOOKSTORE_DB_PASSWORD` 后运行：
+
+```text
+mvn -pl server exec:java -Dexec.mainClass=com.example.bookstore.jdbc.JdbcRawDemo
+```

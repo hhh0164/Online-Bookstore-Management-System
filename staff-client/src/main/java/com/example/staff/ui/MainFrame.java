@@ -1,40 +1,31 @@
 package com.example.staff.ui;
 
-import javax.swing.BorderFactory;
+import com.example.staff.api.ApiClient;
+
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
-import java.awt.Font;
 
-/**
- * 店员主窗口骨架。B 成员后续在这里接入订单/发货、客户/信用面板。
- */
 public class MainFrame extends JFrame {
 
-    public MainFrame(String staffName) {
-        super("网上书店 · 店员工作台");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 680);
+    public MainFrame(ApiClient api, ApiClient.StaffUser user) {
+        super("网上书店 · 店员端（供应链）");
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setSize(960, 620);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
 
-        JLabel header = new JLabel("当前店员：" + staffName);
-        header.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
-        header.setFont(header.getFont().deriveFont(Font.BOLD, 15f));
-        add(header, BorderLayout.NORTH);
+        var header = new JLabel("当前用户：" + user.name() + "（" + user.role() + "）");
+        header.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
 
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("订单 / 发货", placeholder("订单与发货面板待接入 /api/orders"));
-        tabs.addTab("客户 / 信用", placeholder("客户与信用面板待接入 /api/customers"));
-        add(tabs, BorderLayout.CENTER);
-    }
+        var tabs = new JTabbedPane();
+        tabs.addTab("图书查询", new BookPanel(api));
+        tabs.addTab("库存", new InventoryPanel(api));
+        tabs.addTab("缺书登记", new ShortagePanel(api));
+        tabs.addTab("采购到货", new PurchasePanel(api));
 
-    private JPanel placeholder(String text) {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        panel.add(new JLabel(text), BorderLayout.NORTH);
-        return panel;
+        getContentPane().add(header, BorderLayout.NORTH);
+        getContentPane().add(tabs, BorderLayout.CENTER);
     }
 }
