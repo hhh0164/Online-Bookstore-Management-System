@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow">
+    <h1>结算</h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <form method="post" th:action="@{/web/checkout}">
+        <label>收货地址 <input type="text" name="shipAddress" required></label>
+        <label>联系人 <input type="text" name="contactName"></label>
+        <label>电话 <input type="text" name="contactPhone"></label>
+        <button class="button" type="submit">提交订单</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -33,8 +33,16 @@ class InventoryPanel extends JPanel {
         var top = new JPanel();
         var refreshBtn = new JButton("刷新");
         refreshBtn.addActionListener(e -> reload());
+        var scanBtn = new JButton("扫描低库存生成缺书");
+        scanBtn.addActionListener(e -> Async.run(
+                () -> {
+                    api.scanLowStockShortages();
+                    return api.listShortages("OPEN");
+                },
+                rows -> StaffClientApp.showInfo("已扫描，当前 OPEN 缺书 " + rows.size() + " 条")));
         top.add(lowOnly);
         top.add(refreshBtn);
+        top.add(scanBtn);
         var qty = new JSpinner(new SpinnerNumberModel(1, -9999, 9999, 1));
         var adjustBtn = new JButton("对选中行调整库存");
         adjustBtn.addActionListener(e -> {

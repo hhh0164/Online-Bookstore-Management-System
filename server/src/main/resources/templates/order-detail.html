@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <h1 th:text="${order.orderNo}">订单</h1>
+    <p th:text="'状态：' + ${order.status} + ' / 付款：' + ${order.paymentStatus}"></p>
+    <p th:text="'应付：¥' + ${order.payableAmount}"></p>
+    <h2>明细</h2>
+    <ul>
+        <li th:each="item : ${order.items}"
+            th:text="${item.title} + ' x ' + ${item.quantity} + ' = ¥' + ${item.amount}"></li>
+    </ul>
+    <p><a th:href="@{/web/orders}">返回列表</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

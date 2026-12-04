@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <h1>我的订单</h1>
+    <table>
+        <thead><tr><th>单号</th><th>日期</th><th>状态</th><th>付款</th><th>应付</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><a th:href="@{/web/orders/{id}(id=${o.orderId})}" th:text="${o.orderNo}">SO</a></td>
+            <td th:text="${o.orderDate}">date</td>
+            <td th:text="${o.status}">CREATED</td>
+            <td th:text="${o.paymentStatus}">UNPAID</td>
+            <td th:text="${o.payableAmount}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

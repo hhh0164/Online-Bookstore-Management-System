@@ -74,4 +74,48 @@ public class ProcedureSupport {
             }
         });
     }
+
+    public long placeOrder(
+            long customerId,
+            String shipAddress,
+            String contactName,
+            String contactPhone,
+            String itemsJson) {
+        return jdbcTemplate.execute((Connection con) -> {
+            try (CallableStatement cs = con.prepareCall(
+                    "{CALL sp_place_order(?, ?, ?, ?, ?, ?)}")) {
+                cs.setLong(1, customerId);
+                cs.setString(2, shipAddress);
+                cs.setString(3, contactName);
+                cs.setString(4, contactPhone);
+                cs.setString(5, itemsJson);
+                cs.registerOutParameter(6, Types.BIGINT);
+                cs.execute();
+                return cs.getLong(6);
+            }
+        });
+    }
+
+    public long shipOrder(long orderId, Long operatorStaffId, String carrier, String trackingNo) {
+        return jdbcTemplate.execute((Connection con) -> {
+            try (CallableStatement cs = con.prepareCall(
+                    "{CALL sp_ship_order(?, ?, ?, ?, ?)}")) {
+                cs.setLong(1, orderId);
+                if (operatorStaffId == null) {
+                    cs.setNull(2, Types.BIGINT);
+                } else {
+                    cs.setLong(2, operatorStaffId);
+                }
+                cs.setString(3, carrier);
+                cs.setString(4, trackingNo);
+                cs.registerOutParameter(5, Types.BIGINT);
+                cs.execute();
+                return cs.getLong(5);
+            }
+        });
+    }
+
+    public void cancelOrder(long orderId) {
+        jdbcTemplate.update("CALL sp_cancel_order(?)", orderId);
+    }
 }

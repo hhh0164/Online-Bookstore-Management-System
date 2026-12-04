@@ -9,8 +9,12 @@
 3. `02_constraints_indexes.sql`
 4. `03_views.sql`
 5. `04_procedures.sql`
-6. `05_triggers.sql`
-7. `06_seed.sql`
+6. `04_procedures_trading.sql`（交易域，成员 B 主责，联调需要）
+7. `05_triggers.sql`
+8. `05_triggers_trading.sql`
+9. `06_seed.sql`
+
+可选：`08_smoke_test.sql`、`12_e2e_demo.sql`（含交易过程时）
 
 开发环境重建：`07_rollback.sql` 后再从 `01` 开始。
 

@@ -36,6 +36,12 @@ public class InventoryController {
         return ApiResponse.ok(inventoryService.get(bookId));
     }
 
+    @PostMapping("/scan-low-stock")
+    public ApiResponse<Void> scanLowStock() {
+        inventoryService.scanLowStockShortages();
+        return ApiResponse.ok(null);
+    }
+
     @PostMapping("/{bookId}/adjust")
     public ApiResponse<Map<String, Object>> adjust(
             @PathVariable long bookId, @RequestBody AdjustRequest body) {

@@ -43,7 +43,7 @@ java -jar staff-client/target/staff-client-0.1.0-SNAPSHOT.jar
 
 可选环境变量：`BOOKSTORE_API_URL`（默认 `http://localhost:8080`）。
 
-Navicat 执行顺序见 [db/README.md](db/README.md)。JDBC 示例需设置环境变量 `BOOKSTORE_DB_PASSWORD` 后运行：
+Navicat 执行顺序见 [db/README.md](db/README.md)。联调全链路需额外执行 `04_procedures_trading.sql`、`05_triggers_trading.sql`，可参考 `12_e2e_demo.sql`。JDBC 示例需设置环境变量 `BOOKSTORE_DB_PASSWORD` 后运行：
 
 ```text
 mvn -pl server exec:java -Dexec.mainClass=com.example.bookstore.jdbc.JdbcRawDemo

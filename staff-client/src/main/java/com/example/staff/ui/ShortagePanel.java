@@ -22,7 +22,6 @@ class ShortagePanel extends JPanel {
     private final ApiClient api;
     private final DefaultTableModel model;
     private final JComboBox<ApiClient.SupplierRow> supplierBox = new JComboBox<>();
-    private List<ApiClient.SupplierRow> suppliers = List.of();
 
     ShortagePanel(ApiClient api) {
         super(new BorderLayout(8, 8));
@@ -120,7 +119,6 @@ class ShortagePanel extends JPanel {
         Async.run(
                 () -> api.listSuppliers(),
                 list -> {
-                    suppliers = list;
                     supplierBox.removeAllItems();
                     for (ApiClient.SupplierRow s : list) {
                         supplierBox.addItem(s);

@@ -9,6 +9,11 @@ DROP VIEW IF EXISTS v_stock_alert;
 DROP VIEW IF EXISTS v_book_stock;
 DROP VIEW IF EXISTS v_book_catalog;
 
+DROP PROCEDURE IF EXISTS sp_cancel_order;
+DROP PROCEDURE IF EXISTS sp_ship_order;
+DROP PROCEDURE IF EXISTS sp_place_order;
+DROP PROCEDURE IF EXISTS sp_recharge;
+DROP PROCEDURE IF EXISTS sp_register_customer;
 DROP PROCEDURE IF EXISTS sp_receive_purchase;
 DROP PROCEDURE IF EXISTS sp_create_purchase_order;
 DROP PROCEDURE IF EXISTS sp_generate_shortage_from_low_stock;
@@ -16,6 +21,11 @@ DROP PROCEDURE IF EXISTS sp_register_shortage;
 DROP PROCEDURE IF EXISTS sp_deduct_stock;
 DROP PROCEDURE IF EXISTS sp_add_stock;
 
+DROP TRIGGER IF EXISTS trg_shipment_qty_check;
+DROP TRIGGER IF EXISTS trg_customer_credit_limit;
+DROP TRIGGER IF EXISTS trg_order_item_total_ad;
+DROP TRIGGER IF EXISTS trg_order_item_total_au;
+DROP TRIGGER IF EXISTS trg_order_item_total_ai;
 DROP TRIGGER IF EXISTS trg_supplier_book_price_nonnegative_upd;
 DROP TRIGGER IF EXISTS trg_supplier_book_price_nonnegative;
 DROP TRIGGER IF EXISTS trg_shortage_no_duplicate_open;

@@ -32,6 +32,12 @@ public class InventoryService {
     }
 
     @Transactional
+    @Transactional
+    public void scanLowStockShortages() {
+        inventoryDao.scanLowStockShortages();
+    }
+
+    @Transactional
     public Map<String, Object> adjust(long bookId, int changeQty) {
         if (changeQty == 0) {
             throw new BusinessException("BAD_REQUEST", "调整数量不能为 0");

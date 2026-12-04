@@ -1,5 +1,8 @@
 package com.example.bookstore.web;
 
+import com.example.bookstore.exception.BusinessException;
+import com.example.bookstore.service.trading.CustomerAuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +14,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class CustomerAuthController {
 
+    private final CustomerAuthService customerAuthService;
+
+    public CustomerAuthController(CustomerAuthService customerAuthService) {
+        this.customerAuthService = customerAuthService;
+    }
+
     @GetMapping("/web/login")
     public String loginPage(Model model) {
         model.addAttribute("title", "顾客登录");
@@ -18,12 +27,18 @@ public class CustomerAuthController {
     }
 
     @PostMapping("/web/login")
-    public String login(@RequestParam String loginId,
-                        @RequestParam String password,
-                        RedirectAttributes redirectAttributes) {
-        // TODO(B): 接入 customer 表 + BCrypt，成功后写入 Session。
-        redirectAttributes.addFlashAttribute("error", "顾客登录服务待接入 customer 表");
-        return "redirect:/web/login";
+    public String login(
+            @RequestParam String loginId,
+            @RequestParam String password,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            customerAuthService.login(loginId, password, request);
+            return "redirect:/web/books";
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/web/login";
+        }
     }
 
     @GetMapping("/web/register")
@@ -33,13 +48,27 @@ public class CustomerAuthController {
     }
 
     @PostMapping("/web/register")
-    public String register(@RequestParam String loginId,
-                           @RequestParam String password,
-                           @RequestParam String confirmPassword,
-                           RedirectAttributes redirectAttributes) {
-        // TODO(B): 校验重复登录 ID、BCrypt 哈希、写 customer 表。
-        redirectAttributes.addFlashAttribute("error", "顾客注册服务待接入 customer 表");
-        return "redirect:/web/register";
+    public String register(
+            @RequestParam String loginId,
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+            @RequestParam String name,
+            @RequestParam(required = false) String address,
+            @RequestParam(required = false) String phone,
+            @RequestParam(required = false) String email,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (!password.equals(confirmPassword)) {
+                redirectAttributes.addFlashAttribute("error", "两次密码不一致");
+                return "redirect:/web/register";
+            }
+            customerAuthService.register(loginId, password, name, address, phone, email);
+            redirectAttributes.addFlashAttribute("error", "注册成功，请登录");
+            return "redirect:/web/login";
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/web/register";
+        }
     }
 
     @PostMapping("/web/logout")

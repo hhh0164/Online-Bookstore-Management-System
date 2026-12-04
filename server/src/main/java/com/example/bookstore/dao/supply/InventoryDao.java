@@ -74,4 +74,8 @@ public class InventoryDao {
     public void addStock(long bookId, int qty) {
         jdbcTemplate.update("CALL sp_add_stock(?, ?)", bookId, qty);
     }
+
+    public void scanLowStockShortages() {
+        jdbcTemplate.update("CALL sp_generate_shortage_from_low_stock()");
+    }
 }

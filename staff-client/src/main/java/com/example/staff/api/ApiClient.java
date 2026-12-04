@@ -68,6 +68,10 @@ public class ApiClient {
         return mapInventory(page.get("items"));
     }
 
+    public void scanLowStockShortages() throws IOException, InterruptedException {
+        post("/api/inventory/scan-low-stock", Map.of());
+    }
+
     public void adjustInventory(long bookId, int changeQty) throws IOException, InterruptedException {
         post("/api/inventory/" + bookId + "/adjust", Map.of("changeQty", changeQty, "reason", "店员调整"));
     }
@@ -146,9 +150,55 @@ public class ApiClient {
         JsonNode page = getData("/api/suppliers?size=50&status=ACTIVE");
         List<SupplierRow> rows = new ArrayList<>();
         for (JsonNode n : page.get("items")) {
-            rows.add(new SupplierRow(n.get("supplierId").asLong(), n.get("name").asText()));
+            rows.add(new SupplierRow(
+                    n.get("supplierId").asLong(),
+                    n.get("name").asText(),
+                    n.hasNonNull("phone") ? n.get("phone").asText() : "",
+                    n.hasNonNull("status") ? n.get("status").asText() : "ACTIVE"));
         }
         return rows;
+    }
+
+    public List<OrderRow> listOrders(String status, String paymentStatus)
+            throws IOException, InterruptedException {
+        StringBuilder path = new StringBuilder("/api/orders?size=50");
+        if (status != null && !status.isBlank()) {
+            path.append("&status=").append(encode(status));
+        }
+        if (paymentStatus != null && !paymentStatus.isBlank()) {
+            path.append("&paymentStatus=").append(encode(paymentStatus));
+        }
+        JsonNode page = getData(path.toString());
+        List<OrderRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new OrderRow(
+                    n.get("orderId").asLong(),
+                    n.get("orderNo").asText(),
+                    n.get("customerName").asText(),
+                    n.get("status").asText(),
+                    n.get("paymentStatus").asText(),
+                    n.get("payableAmount").decimalValue()));
+        }
+        return rows;
+    }
+
+    public ShipResult shipOrder(long orderId, String carrier, String trackingNo)
+            throws IOException, InterruptedException {
+        JsonNode data = post(
+                "/api/orders/" + orderId + "/ship",
+                Map.of("carrier", carrier, "trackingNo", trackingNo, "note", "Swing发货"));
+        return new ShipResult(
+                data.get("shipmentId").asLong(),
+                data.get("orderStatus").asText(),
+                data.get("paymentStatus").asText());
+    }
+
+    public void createSupplier(String name, String phone) throws IOException, InterruptedException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("phone", phone);
+        body.put("status", "ACTIVE");
+        post("/api/suppliers", body);
     }
 
     private List<InventoryRow> mapInventory(JsonNode items) {
@@ -213,7 +263,7 @@ public class ApiClient {
             long shortageId, long bookId, String isbn, String title, int quantity, String status, String customerName) {
     }
 
-    public record SupplierRow(long supplierId, String name) {
+    public record SupplierRow(long supplierId, String name, String phone, String status) {
     }
 
     public record PoRow(long poId, String poNo, String supplierName, String status, BigDecimal totalAmount) {
@@ -226,5 +276,17 @@ public class ApiClient {
     }
 
     public record ReceiveResult(String receiptNo, String poStatus) {
+    }
+
+    public record OrderRow(
+            long orderId,
+            String orderNo,
+            String customerName,
+            String status,
+            String paymentStatus,
+            BigDecimal payableAmount) {
+    }
+
+    public record ShipResult(long shipmentId, String orderStatus, String paymentStatus) {
     }
 }

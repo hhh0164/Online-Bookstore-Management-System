@@ -12,6 +12,11 @@
     <p th:text="'定价：¥' + ${book.price}"></p>
     <p th:text="'库存：' + ${book.stockQty} + '（安全库存 ' + ${book.safetyStock} + '）'"></p>
     <p th:text="${book.description}">简介</p>
+    <form method="post" th:action="@{/web/cart/add}" style="margin-top:1rem">
+        <input type="hidden" name="bookId" th:value="${book.bookId}"/>
+        <label>数量 <input type="number" name="quantity" value="1" min="1" style="width:4rem"/></label>
+        <button class="button" type="submit">加入购物车</button>
+    </form>
     <p><a class="button secondary" th:href="@{/web/books}">返回列表</a></p>
 </main>
 

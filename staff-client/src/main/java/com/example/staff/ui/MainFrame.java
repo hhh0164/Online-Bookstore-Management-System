@@ -24,6 +24,8 @@ public class MainFrame extends JFrame {
         tabs.addTab("库存", new InventoryPanel(api));
         tabs.addTab("缺书登记", new ShortagePanel(api));
         tabs.addTab("采购到货", new PurchasePanel(api));
+        tabs.addTab("供应商", new SupplierPanel(api));
+        tabs.addTab("订单发货", new OrderPanel(api));
 
         getContentPane().add(header, BorderLayout.NORTH);
         getContentPane().add(tabs, BorderLayout.CENTER);

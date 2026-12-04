@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <h1>购物车</h1>
+    <table th:if="${!#lists.isEmpty(cartLines)}">
+        <thead><tr><th>书名</th><th>数量</th><th>单价</th></tr></thead>
+        <tbody>
+        <tr th:each="line : ${cartLines}">
+            <td th:text="${line.title}">title</td>
+            <td th:text="${line.quantity}">1</td>
+            <td th:text="${line.price}">0</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(cartLines)}">购物车为空</p>
+    <p><a class="button" th:href="@{/web/checkout}" th:if="${!#lists.isEmpty(cartLines)}">去结算</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
