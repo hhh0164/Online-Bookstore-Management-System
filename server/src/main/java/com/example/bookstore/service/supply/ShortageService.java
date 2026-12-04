@@ -68,7 +68,7 @@ public class ShortageService {
         if (price == null) {
             price = supplierDao.findSupplyPrice(req.supplierId(), bookId)
                     .orElseThrow(() -> new BusinessException(
-                            ErrorCode.BAD_REQUEST, "未找到供货价格，请指定 unitPrice", HttpStatus.BAD_REQUEST));
+                            "BAD_REQUEST", "未找到供货价格，请指定 unitPrice"));
         }
         var item = new LinkedHashMap<String, Object>();
         item.put("book_id", bookId);

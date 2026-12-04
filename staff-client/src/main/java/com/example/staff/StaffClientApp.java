@@ -32,11 +32,11 @@ public final class StaffClientApp {
         });
     }
 
-    static void showError(String message) {
+    public static void showError(String message) {
         JOptionPane.showMessageDialog(null, message, "错误", JOptionPane.ERROR_MESSAGE);
     }
 
-    static void showInfo(String message) {
+    public static void showInfo(String message) {
         JOptionPane.showMessageDialog(null, message, "提示", JOptionPane.INFORMATION_MESSAGE);
     }
 }

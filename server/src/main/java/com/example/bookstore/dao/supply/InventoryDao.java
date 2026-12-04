@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 供应链库存 DAO 原型（成员 A）。跨域接口读 v_book_stock，写操作走存储过程。
