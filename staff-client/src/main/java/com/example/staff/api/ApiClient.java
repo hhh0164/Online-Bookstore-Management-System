@@ -43,6 +43,18 @@ public class ApiClient {
                 data.get("role").asText());
     }
 
+    public long createBook(String isbn, String title, long publisherId, BigDecimal price)
+            throws IOException, InterruptedException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("isbn", isbn);
+        body.put("title", title);
+        body.put("publisherId", publisherId);
+        body.put("price", price);
+        body.put("status", "ON_SALE");
+        JsonNode data = post("/api/books", body);
+        return data.get("id").asLong();
+    }
+
     public List<BookRow> listBooks(String keyword) throws IOException, InterruptedException {
         String q = keyword == null || keyword.isBlank() ? "" : "?keyword=" + encode(keyword) + "&size=50";
         JsonNode page = getData("/api/books" + q);

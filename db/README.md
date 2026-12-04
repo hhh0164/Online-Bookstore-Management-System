@@ -14,7 +14,13 @@
 8. `05_triggers_trading.sql`
 9. `06_seed.sql`
 
-可选：`08_smoke_test.sql`、`12_e2e_demo.sql`（含交易过程时）
+验证与报告素材（可选，按编号执行）：
+
+- `08_smoke_test.sql` — 烟测
+- `11_trigger_regression.sql` — 触发器/缺书累加回归
+- `12_e2e_demo.sql` — 交易 E2E（需 trading 过程且库存足够发货）
+- `09_performance_samples.sql` — 性能 `EXPLAIN ANALYZE`（结果填 `docs/性能测量记录.md`）
+- `10_backup_restore_notes.md` — 备份恢复步骤（记录填 `docs/备份恢复记录.md`）
 
 开发环境重建：`07_rollback.sql` 后再从 `01` 开始。
 
