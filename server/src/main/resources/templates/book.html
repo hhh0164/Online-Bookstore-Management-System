@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1>图书详情</h1>
+    <p class="tip">图书 ID：<span th:text="${bookId}">0</span></p>
+    <p class="tip">详情数据待接入 `v_book_catalog` 和 `BookDao`。</p>
+    <p><a class="button secondary" th:href="@{/web/books}">返回列表</a></p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

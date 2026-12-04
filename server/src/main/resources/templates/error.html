@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>出错了</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container narrow">
+    <h1>出错了</h1>
+    <p class="error" th:text="${message} ?: '页面暂时无法访问。'">页面暂时无法访问。</p>
+    <p><a class="button secondary" th:href="@{/web/books}">返回图书浏览</a></p>
+</main>
+</body>
+</html>

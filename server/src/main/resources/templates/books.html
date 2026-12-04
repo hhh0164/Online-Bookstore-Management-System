@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1>图书浏览</h1>
+    <p class="tip">项目骨架已启动。图书数据接口和 DAO 待接入。</p>
+    <p>
+        <a class="button" th:href="@{/web/login}">顾客登录</a>
+        <a class="button secondary" th:href="@{/web/register}">注册</a>
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

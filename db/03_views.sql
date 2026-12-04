@@ -1,0 +1,4 @@
+-- 03_views.sql
+-- M1 阶段补齐 v_book_catalog、v_book_stock、v_stock_alert、
+-- v_supplier_catalog、v_open_shortage、v_customer_order_summary、
+-- v_order_shipping、v_customer_consumption 等视图。

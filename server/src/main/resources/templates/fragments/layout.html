@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">网上书店</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="header">
+    <div class="topbar">
+        <a class="brand" th:href="@{/web/books}">网上书店</a>
+        <nav>
+            <a th:href="@{/web/books}">图书浏览</a>
+            <a th:href="@{/web/login}">顾客登录</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer">
+    <div class="footer">数据库系统原理课程设计 · 网上书店管理系统</div>
+</footer>
+</body>
+</html>

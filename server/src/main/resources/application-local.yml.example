@@ -1,0 +1,11 @@
+# 复制为 application-local.yml 后填写本地口令；application-local.yml 已在 .gitignore 中。
+# 启动时加 --spring.profiles.active=local
+spring:
+  datasource:
+    username: bookstore_app
+    password: 请填写本地数据库口令
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080

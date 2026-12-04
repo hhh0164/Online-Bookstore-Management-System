@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow">
+    <h1>顾客登录</h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <form method="post" th:action="@{/web/login}">
+        <label>登录 ID
+            <input type="text" name="loginId" autocomplete="username" required>
+        </label>
+        <label>密码
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="button" type="submit">登录</button>
+    </form>
+
+    <p class="tip">还没有账号？<a th:href="@{/web/register}">注册</a></p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

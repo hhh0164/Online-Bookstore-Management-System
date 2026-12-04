@@ -10,7 +10,9 @@ target/
 
 # Local configuration and secrets
 application-local.yml
+application-integration.yml
 application-local.properties
+client.properties
 db.properties
 .env
 

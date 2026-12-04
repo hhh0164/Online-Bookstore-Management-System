@@ -22,3 +22,36 @@
 - 用户明确说“暂时不要提交”；
 - 提交内容包含真实口令、密钥或其他敏感信息；
 - 远程仓库不存在或无推送权限——此时只报告状态，不要擅自改远端配置。
+
+## 当前实现范围（成员 B）
+
+本仓库当前按 [团队分工方案](docs/团队分工方案.md) 实现**成员 B** 的部分，不实现成员 A 的供应链模块，除非为联调提供最小桩数据/接口。
+
+### B 负责的范围
+
+- 认证与会话：`staff` 登录、顾客登录、`/api/**` 与 `/web/**` 拦截器、BCrypt、角色权限。
+- 客户与信用：`customer`、`credit_level`、`account_transaction`、注册/充值/信用等级调整。
+- 订单与发货：`orders`、`order_item`、`shipment`、`shipment_item`，`sp_place_order`、`sp_ship_order`、`sp_cancel_order` 等。
+- 顾客 Web：`/web/**` 注册登录、图书浏览接入、购物车、下单、订单、个人中心。
+- 店员 Swing：订单/发货/客户/信用相关界面；认证与 `ApiClient` 骨架。
+- 测试与部署：B 域单元/集成/手工测试、端到端联调、部署说明。
+- 公共基础中 B 牵头部分：统一响应/异常、`ApiClient`/`Session`、B 域种子数据。
+
+### 不在当前范围
+
+- 图书/作者/关键字/出版社/丛书、库存、缺书、采购、到货、供应商（成员 A）。
+- 需要 A 的数据时，按 [接口约定](docs/接口约定.md) 的契约调用或先用 Mock/桩数据，不要擅自实现 A 的模块。
+- 不覆盖 A 负责的文件；共享文件（`pom.xml`、`application.yml`、公共 DTO、异常处理）改动前先确认。
+
+### 共享契约
+
+- 数据库以 [数据库设计](docs/数据库设计.md) 和 `db/` 脚本为准；B 负责 `staff`、`credit_level`、`customer`、`account_transaction`、`orders`、`order_item`、`shipment`、`shipment_item`、`audit_log`。
+- 接口以 [接口约定](docs/接口约定.md) 为准；B 负责 auth/customer/order/shipment 相关路径。
+- 跨域调用通过 Service/接口边界，不直接改 A 的表。
+- 当前骨架已包含 `server`、`staff-client`、`db`；实现时按包结构放置，不要另起一套目录。
+
+## 当前环境
+
+- 本机 JDK 25，Maven 编译目标为 Java 21；JDK 21 暂未安装。已实测 Spring Boot 3.5.16 在 JDK 25 上可启动，后续若遇兼容性问题再安装 JDK 21。
+- MySQL 8.0.46 正在运行；`bookstore` 库和 `bookstore_app`/`bookstore_ddl` 账号已由用户创建。
+- 后端默认端口 8080；MySQL 3306 只用于本机/内网，不提交真实口令。

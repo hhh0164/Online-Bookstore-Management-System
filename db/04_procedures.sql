@@ -1,0 +1,4 @@
+-- 04_procedures.sql
+-- M1 阶段补齐 sp_register_shortage、sp_create_purchase_order、
+-- sp_receive_purchase、sp_place_order、sp_ship_order、sp_cancel_order 等过程。
+-- 过程内部不写 START TRANSACTION/COMMIT/ROLLBACK，由 Spring @Transactional 控制。

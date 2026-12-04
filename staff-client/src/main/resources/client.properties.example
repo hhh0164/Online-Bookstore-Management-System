@@ -1,0 +1,2 @@
+# 复制为 client.properties 后按实际环境修改；客户端不保存数据库口令。
+server.baseUrl=http://localhost:8080

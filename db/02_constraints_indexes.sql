@@ -1,0 +1,2 @@
+-- 02_constraints_indexes.sql
+-- M1 阶段补齐外键、CHECK、唯一索引和普通索引。

@@ -1,0 +1,3 @@
+-- 07_rollback.sql
+-- 仅用于开发/测试库回滚；生产/共享库不要执行。
+-- M1 阶段按依赖逆序 DROP TRIGGER/PROCEDURE/VIEW/TABLE。
