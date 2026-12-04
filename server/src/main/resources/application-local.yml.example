@@ -1,6 +1,7 @@
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/bookstore?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8&rewriteBatchedStatements=true
-    username: root
-    password: YOUR_PASSWORD_HERE
+    # 应用运行使用最小权限账号；建库/迁移脚本用 bookstore_ddl
+    username: bookstore_app
+    password: 请填写本地应用账号口令
     driver-class-name: com.mysql.cj.jdbc.Driver
