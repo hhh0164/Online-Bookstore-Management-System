@@ -32,7 +32,6 @@ public class InventoryService {
     }
 
     @Transactional
-    @Transactional
     public void scanLowStockShortages() {
         inventoryDao.scanLowStockShortages();
     }

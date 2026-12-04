@@ -1,4 +1,4 @@
-# 书店数据库脚本（实验 15 · 成员 A 主责）
+# 书店数据库脚本（实验 15）
 
 ## 执行顺序
 
@@ -27,7 +27,7 @@
 - 视图 `v_book_stock`
 - 存储过程 `sp_deduct_stock`、`sp_add_stock`、`sp_register_shortage`
 
-成员 B 在应用层调用上述过程；交易域存储过程由 B 在 `04_procedures_b.sql`（后续合并）或合并版 `04_procedures.sql` 中补充。
+成员 B 在应用层调用上述过程；交易域存储过程/触发器见 `04_procedures_trading.sql`、`05_triggers_trading.sql`。
 
 ## 个人联调库
 

@@ -31,6 +31,12 @@
 - `docs/成员A-刘经纬-报告素材.md`：第三～八章与测试/演示要点（正式报告后写，无需现在截图）
 - `staff-client/`：店员 Swing（登录 + 图书/库存/缺书/采购到货），`CookieManager` 调 `/api/**`
 
+## 当前进度（成员 B）
+
+- `db/04_procedures_trading.sql`、`db/05_triggers_trading.sql`：客户、下单、发货、取消及交易域触发器
+- `server/`：`/api/orders`、`/api/customers`，顾客登录/注册、购物车、结算、订单、个人信息
+- `staff-client/`：订单/发货、客户充值面板
+
 ### 启动店员端
 
 1. 先启动 `BookstoreApplication`（后端 8080）。
