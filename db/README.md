@@ -18,7 +18,8 @@
 
 - `08_smoke_test.sql` — 烟测
 - `11_trigger_regression.sql` — 触发器/缺书累加回归
-- `12_e2e_demo.sql` — 交易 E2E（需 trading 过程且库存足够发货）
+- `12_e2e_demo.sql` — 交易 E2E 快速路径（下单 → `sp_add_stock` → 发货）
+- `12_e2e_purchase_chain.sql` — 完整路径（下单 → 采购 → 到货 → 发货）
 - `09_performance_samples.sql` — 性能 `EXPLAIN ANALYZE`（结果填 `docs/性能测量记录.md`）
 - `10_backup_restore_notes.md` — 备份恢复步骤（记录填 `docs/备份恢复记录.md`）
 
