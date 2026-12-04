@@ -201,6 +201,51 @@ public class ApiClient {
         post("/api/suppliers", body);
     }
 
+    public List<SupplierBookRow> listSupplierBooks(long supplierId) throws IOException, InterruptedException {
+        JsonNode data = getData("/api/suppliers/" + supplierId + "/books");
+        List<SupplierBookRow> rows = new ArrayList<>();
+        for (JsonNode n : data) {
+            rows.add(new SupplierBookRow(
+                    n.get("bookId").asLong(),
+                    n.get("isbn").asText(),
+                    n.get("title").asText(),
+                    n.get("supplyPrice").decimalValue()));
+        }
+        return rows;
+    }
+
+    public void upsertSupplierBook(long supplierId, long bookId, BigDecimal supplyPrice)
+            throws IOException, InterruptedException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("supplyPrice", supplyPrice);
+        body.put("leadTimeDays", 5);
+        body.put("minOrderQty", 1);
+        body.put("available", true);
+        put("/api/suppliers/" + supplierId + "/books/" + bookId, body);
+    }
+
+    public List<CustomerRow> listCustomers() throws IOException, InterruptedException {
+        JsonNode page = getData("/api/customers?size=100&status=ACTIVE");
+        List<CustomerRow> rows = new ArrayList<>();
+        for (JsonNode n : page.get("items")) {
+            rows.add(new CustomerRow(
+                    n.get("customerId").asLong(),
+                    n.get("loginId").asText(),
+                    n.get("name").asText(),
+                    n.get("balance").decimalValue(),
+                    n.hasNonNull("creditLevelName") ? n.get("creditLevelName").asText() : ""));
+        }
+        return rows;
+    }
+
+    public RechargeResult rechargeCustomer(long customerId, BigDecimal amount)
+            throws IOException, InterruptedException {
+        JsonNode data = post(
+                "/api/customers/" + customerId + "/recharge",
+                Map.of("amount", amount, "note", "Swing柜台充值"));
+        return new RechargeResult(data.get("balance").decimalValue(), data.get("txnId").asLong());
+    }
+
     private List<InventoryRow> mapInventory(JsonNode items) {
         List<InventoryRow> rows = new ArrayList<>();
         for (JsonNode n : items) {
@@ -223,9 +268,18 @@ public class ApiClient {
     }
 
     private JsonNode post(String path, Object body) throws IOException, InterruptedException {
+        return jsonRequest("POST", path, body);
+    }
+
+    private JsonNode put(String path, Object body) throws IOException, InterruptedException {
+        return jsonRequest("PUT", path, body);
+    }
+
+    private JsonNode jsonRequest(String method, String path, Object body)
+            throws IOException, InterruptedException {
         String json = mapper.writeValueAsString(body);
         HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + path))
-                .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                .method(method, HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
                 .build();
@@ -288,5 +342,15 @@ public class ApiClient {
     }
 
     public record ShipResult(long shipmentId, String orderStatus, String paymentStatus) {
+    }
+
+    public record SupplierBookRow(long bookId, String isbn, String title, BigDecimal supplyPrice) {
+    }
+
+    public record CustomerRow(
+            long customerId, String loginId, String name, BigDecimal balance, String creditLevelName) {
+    }
+
+    public record RechargeResult(BigDecimal balance, long txnId) {
     }
 }

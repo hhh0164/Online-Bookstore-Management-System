@@ -118,4 +118,13 @@ public class ProcedureSupport {
     public void cancelOrder(long orderId) {
         jdbcTemplate.update("CALL sp_cancel_order(?)", orderId);
     }
+
+    public void recharge(long customerId, java.math.BigDecimal amount, Long operatorStaffId, String note) {
+        jdbcTemplate.update(
+                "CALL sp_recharge(?, ?, ?, ?)",
+                customerId,
+                amount,
+                operatorStaffId,
+                note);
+    }
 }
