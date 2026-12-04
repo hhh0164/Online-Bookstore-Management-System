@@ -1,0 +1,27 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# Local configuration and secrets
+application-local.yml
+application-local.properties
+db.properties
+.env
+
+# Logs
+*.log
+logs/
+
+# Office temp files
+~$*
+*.tmp
+
+# OS
+Thumbs.db
+.DS_Store
