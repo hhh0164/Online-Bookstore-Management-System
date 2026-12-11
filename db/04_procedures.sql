@@ -123,6 +123,7 @@ BEGIN
   DECLARE v_book_id BIGINT;
   DECLARE v_qty INT;
   DECLARE v_price DECIMAL(10,2);
+  DECLARE v_shortage_json JSON;
   DECLARE v_shortage_id BIGINT;
   IF NOT EXISTS (SELECT 1 FROM supplier WHERE supplier_id = p_supplier_id AND status = 'ACTIVE') THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'supplier not found or inactive';
@@ -140,13 +141,13 @@ BEGIN
     SET v_book_id = JSON_UNQUOTE(JSON_EXTRACT(p_items_json, CONCAT('$[', v_i, '].book_id')));
     SET v_qty = JSON_UNQUOTE(JSON_EXTRACT(p_items_json, CONCAT('$[', v_i, '].quantity')));
     SET v_price = JSON_UNQUOTE(JSON_EXTRACT(p_items_json, CONCAT('$[', v_i, '].unit_price')));
-    SET v_shortage_id = JSON_EXTRACT(p_items_json, CONCAT('$[', v_i, '].shortage_id'));
-    IF v_shortage_id IS NOT NULL AND JSON_TYPE(v_shortage_id) = 'NULL' THEN
+    SET v_shortage_json = JSON_EXTRACT(p_items_json, CONCAT('$[', v_i, '].shortage_id'));
+    IF v_shortage_json IS NULL OR JSON_TYPE(v_shortage_json) = 'NULL' THEN
       SET v_shortage_id = NULL;
     ELSE
-      SET v_shortage_id = CAST(JSON_UNQUOTE(v_shortage_id) AS UNSIGNED);
+      SET v_shortage_id = CAST(JSON_UNQUOTE(v_shortage_json) AS UNSIGNED);
     END IF;
-  IF NOT EXISTS (SELECT 1 FROM book WHERE book_id = v_book_id) THEN
+    IF NOT EXISTS (SELECT 1 FROM book WHERE book_id = v_book_id) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'book not found in po items';
     END IF;
     INSERT INTO purchase_order_item (po_id, book_id, quantity, unit_price)
