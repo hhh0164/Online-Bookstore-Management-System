@@ -15,8 +15,9 @@
         <div class="detail-cover">
             <img th:if="${book.coverUrl != null and !book.coverUrl.isEmpty()}"
                  th:src="${book.coverUrl}" th:alt="${book.title}">
-            <span th:if="${book.coverUrl == null or book.coverUrl.isEmpty()}"
-                  th:text="${#strings.substring(book.title, 0, 1)}">书</span>
+            <span class="cover-title detail-cover-title"
+                  th:if="${book.coverUrl == null or book.coverUrl.isEmpty()}"
+                  th:text="${book.title}">书名</span>
         </div>
 
         <div class="detail-info">

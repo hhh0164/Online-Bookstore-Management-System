@@ -26,8 +26,9 @@
 
     <div class="book-grid" th:if="${!#lists.isEmpty(books)}">
         <article class="book-card" th:each="b : ${books}">
-            <a class="book-cover" th:href="@{/web/books/{id}(id=${b.bookId})}"
-               th:text="${#strings.substring(b.title, 0, 1)}">书</a>
+            <a class="book-cover" th:href="@{/web/books/{id}(id=${b.bookId})}">
+                <span class="cover-title" th:text="${b.title}">书名</span>
+            </a>
             <div class="book-body">
                 <h2>
                     <a th:href="@{/web/books/{id}(id=${b.bookId})}" th:text="${b.title}">书名</a>

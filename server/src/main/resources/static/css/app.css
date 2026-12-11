@@ -330,13 +330,27 @@ nav a.nav-cta:hover {
     place-items: center;
     min-height: 188px;
     overflow: hidden;
+    padding: 24px;
     color: #fff8eb;
     background:
         linear-gradient(145deg, rgba(255, 248, 235, 0.12), transparent 55%),
         linear-gradient(145deg, #9a6a45, #5d3d27);
     font-family: "Noto Serif SC", "Songti SC", serif;
-    font-size: 62px;
+    text-align: center;
     text-decoration: none;
+}
+
+.cover-title {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-width: 100%;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 8px rgba(28, 18, 11, 0.24);
 }
 
 .book-cover::after {
@@ -455,6 +469,7 @@ nav a.nav-cta:hover {
     place-items: center;
     aspect-ratio: 3 / 4;
     overflow: hidden;
+    padding: 30px;
     border-radius: 26px;
     color: #fff8eb;
     background:
@@ -462,7 +477,13 @@ nav a.nav-cta:hover {
         linear-gradient(145deg, #a4734e, #5d3d27);
     box-shadow: var(--shadow);
     font-family: "Noto Serif SC", "Songti SC", serif;
-    font-size: clamp(70px, 12vw, 120px);
+    text-align: center;
+}
+
+.detail-cover-title {
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.55;
+    padding: 0 8px;
 }
 
 .detail-cover img {
