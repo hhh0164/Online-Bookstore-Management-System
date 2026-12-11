@@ -3,13 +3,22 @@
 <head th:replace="~{fragments/layout :: head(${title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
+
 <main class="container">
-    <h1>购物车</h1>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Your selection</p>
+            <h1>购物车</h1>
+        </div>
+        <a class="button ghost" th:href="@{/web/books}">继续选书</a>
+    </div>
+
     <p class="message" th:if="${message}" th:text="${message}"></p>
 
-    <p class="tip" th:if="${#lists.isEmpty(cartLines)}">
-        购物车是空的，去<a th:href="@{/web/books}">图书浏览</a>看看吧。
-    </p>
+    <div class="empty-state" th:if="${#lists.isEmpty(cartLines)}">
+        <p>购物车还是空的。</p>
+        <a th:href="@{/web/books}">去图书浏览看看</a>
+    </div>
 
     <table class="data-table" th:if="${!#lists.isEmpty(cartLines)}">
         <thead>
@@ -18,7 +27,7 @@
         <tbody>
         <tr th:each="line : ${cartLines}">
             <td><a th:href="@{/web/books/{id}(id=${line.bookId})}" th:text="${line.title}">title</a></td>
-            <td th:text="'¥' + ${line.price}">0.00</td>
+            <td class="muted" th:text="'¥' + ${line.price}">0.00</td>
             <td>
                 <form method="post" th:action="@{/web/cart/update}" class="inline-form">
                     <input type="hidden" name="bookId" th:value="${line.bookId}">
@@ -27,11 +36,11 @@
                     <button type="submit" class="button secondary">更新</button>
                 </form>
             </td>
-            <td th:text="'¥' + ${line.amount}">0.00</td>
+            <td><strong th:text="'¥' + ${line.amount}">0.00</strong></td>
             <td>
                 <form method="post" th:action="@{/web/cart/remove}" class="inline-form">
                     <input type="hidden" name="bookId" th:value="${line.bookId}">
-                    <button type="submit" class="button secondary">移除</button>
+                    <button type="submit" class="button ghost">移除</button>
                 </form>
             </td>
         </tr>
@@ -41,12 +50,12 @@
     <div class="cart-actions" th:if="${!#lists.isEmpty(cartLines)}">
         <p class="total">合计：<strong th:text="'¥' + ${total}">0.00</strong></p>
         <a class="button" th:href="@{/web/checkout}">去结算</a>
-        <a class="button secondary" th:href="@{/web/books}">继续浏览</a>
         <form method="post" th:action="@{/web/cart/clear}" class="inline-form">
-            <button type="submit" class="button secondary">清空购物车</button>
+            <button type="submit" class="button ghost">清空购物车</button>
         </form>
     </div>
 </main>
+
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

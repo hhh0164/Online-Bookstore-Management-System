@@ -5,27 +5,54 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="container">
-    <h1>图书浏览</h1>
-    <form method="get" th:action="@{/web/books}" class="search-row">
-        <input type="search" name="keyword" th:value="${keyword}" placeholder="书名 / 书号 / 作者 / 关键字"/>
-        <button type="submit">搜索</button>
-    </form>
-    <div class="book-grid">
+    <section class="hero">
+        <p class="eyebrow">Discover your next book</p>
+        <h1>在文字里，遇见更大的世界</h1>
+        <p>从经典到前沿，从纸页到思想。挑选一本好书，开始今天的阅读。</p>
+        <form method="get" th:action="@{/web/books}" class="search-bar">
+            <input type="search" name="keyword" th:value="${keyword}"
+                   placeholder="搜索书名、书号、作者或关键字"/>
+            <button type="submit">搜索</button>
+        </form>
+    </section>
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Bookshelf</p>
+            <h2>在售图书</h2>
+        </div>
+        <p th:if="${keyword != null and !keyword.isEmpty()}" th:text="'搜索：' + ${keyword}"></p>
+    </div>
+
+    <div class="book-grid" th:if="${!#lists.isEmpty(books)}">
         <article class="book-card" th:each="b : ${books}">
-            <h2><a th:href="@{/web/books/{id}(id=${b.bookId})}" th:text="${b.title}">书名</a></h2>
-            <p class="meta" th:text="${b.isbn}">ISBN</p>
-            <p th:text="${b.publisherName}">出版社</p>
-            <p>
-                <span th:text="'¥' + ${b.price}">价格</span>
-                · 库存 <span th:text="${b.stockQty}">0</span>
-            </p>
+            <a class="book-cover" th:href="@{/web/books/{id}(id=${b.bookId})}"
+               th:text="${#strings.substring(b.title, 0, 1)}">书</a>
+            <div class="book-body">
+                <h2>
+                    <a th:href="@{/web/books/{id}(id=${b.bookId})}" th:text="${b.title}">书名</a>
+                </h2>
+                <p class="book-author" th:if="${not #strings.isEmpty(b.authors)}"
+                   th:text="'作者：' + ${b.authors}">作者</p>
+                <p class="meta" th:text="${b.publisherName}">出版社</p>
+                <div class="book-footer">
+                    <span class="price" th:text="'¥' + ${b.price}">0.00</span>
+                    <span class="stock-badge"
+                          th:classappend="${b.stockQty == 0 ? 'out-stock' : (b.stockQty <= 5 ? 'low-stock' : 'in-stock')}"
+                          th:text="${b.stockQty == 0 ? '缺货' : (b.stockQty <= 5 ? '仅剩 ' + b.stockQty + ' 本' : '有货')}">
+                        有货
+                    </span>
+                </div>
+                <a class="button secondary card-action"
+                   th:href="@{/web/books/{id}(id=${b.bookId})}">查看详情</a>
+            </div>
         </article>
     </div>
-    <p class="tip" th:if="${#lists.isEmpty(books)}">暂无在售图书</p>
-    <p>
-        <a class="button" th:href="@{/web/login}">顾客登录</a>
-        <a class="button secondary" th:href="@{/web/register}">注册</a>
-    </p>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(books)}">
+        <p>没有找到匹配的图书。</p>
+        <a th:href="@{/web/books}">返回全部图书</a>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

@@ -9,13 +9,21 @@
 <body>
 <header th:fragment="header">
     <div class="topbar">
-        <a class="brand" th:href="@{/web/books}">网上书店</a>
+        <a class="brand" th:href="@{/web/books}">
+            <span class="brand-mark">书</span>
+            <span class="brand-copy">
+                <span>网上书店</span>
+                <small>Online Bookstore</small>
+            </span>
+        </a>
         <nav>
             <a th:href="@{/web/books}">图书浏览</a>
-            <a th:if="${session.customerId == null}" th:href="@{/web/login}">顾客登录</a>
+            <a th:if="${session.customerId == null}" class="nav-cta" th:href="@{/web/login}">顾客登录</a>
             <a th:if="${session.customerId != null}" th:href="@{/web/cart}">购物车</a>
             <a th:if="${session.customerId != null}" th:href="@{/web/orders}">我的订单</a>
             <a th:if="${session.customerId != null}" th:href="@{/web/profile}">个人信息</a>
+            <span th:if="${session.customerId != null}" class="nav-user"
+                  th:text="'你好，' + ${session.customerName}">你好</span>
             <form th:if="${session.customerId != null}" method="post" th:action="@{/web/logout}"
                   class="inline-form">
                 <button type="submit" class="link-button">退出</button>

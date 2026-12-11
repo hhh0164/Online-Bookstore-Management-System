@@ -4,35 +4,52 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container narrow">
-    <h1>个人信息</h1>
+<main class="container">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Your account</p>
+            <h1>个人信息</h1>
+        </div>
+        <a class="button ghost" th:href="@{/web/orders}">我的订单</a>
+    </div>
+
     <p class="message" th:if="${message}" th:text="${message}"></p>
     <p class="error" th:if="${error}" th:text="${error}"></p>
 
-    <form method="post" th:action="@{/web/profile}">
-        <label>登录 ID
-            <input type="text" th:value="${customer.loginId}" disabled>
-        </label>
-        <label>姓名
-            <input type="text" name="name" th:value="${customer.name}" required>
-        </label>
-        <label>收货地址
-            <input type="text" name="address" th:value="${customer.address}">
-        </label>
-        <label>电话
-            <input type="text" name="phone" th:value="${customer.phone}">
-        </label>
-        <label>邮箱
-            <input type="email" name="email" th:value="${customer.email}">
-        </label>
-        <button class="button" type="submit">保存</button>
-    </form>
+    <div class="account-layout">
+        <aside class="account-card">
+            <p class="eyebrow">Reader profile</p>
+            <h2 th:text="${customer.name}">顾客</h2>
+            <p class="meta" th:text="'@' + ${customer.loginId}">@cust01</p>
+            <p class="account-balance" th:text="'¥' + ${customer.balance}">0.00</p>
+            <p class="meta">账户余额</p>
+            <div class="tag-list">
+                <span class="tag" th:text="'信用等级：' + ${customer.creditLevelName}">信用等级</span>
+            </div>
+            <p class="meta" th:text="${customer.phone != null ? customer.phone : '未填写电话'}">电话</p>
+            <p class="meta" th:text="${customer.email != null ? customer.email : '未填写邮箱'}">邮箱</p>
+        </aside>
 
-    <p class="tip">
-        账户余额：<strong th:text="'¥' + ${customer.balance}">0.00</strong>
-        · 信用等级：<strong th:text="${customer.creditLevelName}">一星</strong>
-    </p>
-    <p><a class="button secondary" th:href="@{/web/orders}">我的订单</a></p>
+        <form method="post" th:action="@{/web/profile}">
+            <h2>编辑资料</h2>
+            <label>登录 ID
+                <input type="text" th:value="${customer.loginId}" disabled>
+            </label>
+            <label>姓名
+                <input type="text" name="name" th:value="${customer.name}" required>
+            </label>
+            <label>收货地址
+                <input type="text" name="address" th:value="${customer.address}">
+            </label>
+            <label>电话
+                <input type="text" name="phone" th:value="${customer.phone}">
+            </label>
+            <label>邮箱
+                <input type="email" name="email" th:value="${customer.email}">
+            </label>
+            <button class="button" type="submit">保存信息</button>
+        </form>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
