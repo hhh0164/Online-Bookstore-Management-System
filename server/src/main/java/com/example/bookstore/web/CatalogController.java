@@ -22,7 +22,7 @@ public class CatalogController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer page,
             Model model) {
-        var data = bookService.list(keyword, null, null, "ON_SALE", PageHelper.clampPage(page), 12);
+        var data = bookService.list(keyword, null, null, "ON_SALE", PageHelper.clampPage(page), 100);
         model.addAttribute("title", "图书浏览");
         model.addAttribute("books", data.items());
         model.addAttribute("keyword", keyword == null ? "" : keyword);

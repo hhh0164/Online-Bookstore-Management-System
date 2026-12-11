@@ -56,8 +56,11 @@ public class ApiClient {
     }
 
     public List<BookRow> listBooks(String keyword) throws IOException, InterruptedException {
-        String q = keyword == null || keyword.isBlank() ? "" : "?keyword=" + encode(keyword) + "&size=50";
-        JsonNode page = getData("/api/books" + q);
+        StringBuilder path = new StringBuilder("/api/books?status=ON_SALE&size=100");
+        if (keyword != null && !keyword.isBlank()) {
+            path.append("&keyword=").append(encode(keyword));
+        }
+        JsonNode page = getData(path.toString());
         List<BookRow> rows = new ArrayList<>();
         for (JsonNode n : page.get("items")) {
             rows.add(new BookRow(
