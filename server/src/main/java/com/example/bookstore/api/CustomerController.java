@@ -2,11 +2,13 @@ package com.example.bookstore.api;
 
 import com.example.bookstore.config.StaffApiInterceptor;
 import com.example.bookstore.dto.ApiResponse;
+import com.example.bookstore.exception.BusinessException;
 import com.example.bookstore.service.trading.CustomerService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,6 +43,16 @@ public class CustomerController {
         return ApiResponse.ok(customerService.get(id));
     }
 
+    @PutMapping("/{id}/credit-level")
+    public ApiResponse<Map<String, Object>> changeCreditLevel(
+            @PathVariable long id, @RequestBody CreditLevelRequest body, HttpSession session) {
+        Object role = session == null ? null : session.getAttribute("role");
+        if (!"ADMIN".equals(role)) {
+            throw new BusinessException("FORBIDDEN", "只有管理员可以调整信用等级");
+        }
+        return ApiResponse.ok(customerService.changeCreditLevel(id, body.creditLevelId()));
+    }
+
     @GetMapping("/{id}/transactions")
     public ApiResponse<Map<String, Object>> transactions(
             @PathVariable long id,
@@ -67,5 +79,8 @@ public class CustomerController {
     }
 
     public record RechargeRequest(BigDecimal amount, String note) {
+    }
+
+    public record CreditLevelRequest(int creditLevelId) {
     }
 }

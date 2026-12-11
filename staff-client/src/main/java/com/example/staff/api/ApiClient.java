@@ -258,6 +258,26 @@ public class ApiClient {
         return new RechargeResult(data.get("balance").decimalValue(), data.get("txnId").asLong());
     }
 
+    public List<CreditLevelRow> listCreditLevels() throws IOException, InterruptedException {
+        JsonNode data = getData("/api/credit-levels");
+        List<CreditLevelRow> rows = new ArrayList<>();
+        for (JsonNode n : data) {
+            rows.add(new CreditLevelRow(
+                    n.get("levelId").asInt(),
+                    n.get("levelName").asText(),
+                    n.get("discountRate").decimalValue(),
+                    n.get("canOverdraft").asInt() == 1,
+                    n.hasNonNull("overdraftLimit") ? n.get("overdraftLimit").decimalValue() : null));
+        }
+        return rows;
+    }
+
+    public void changeCustomerCreditLevel(long customerId, int creditLevelId)
+            throws IOException, InterruptedException {
+        put("/api/customers/" + customerId + "/credit-level",
+                Map.of("creditLevelId", creditLevelId));
+    }
+
     private List<InventoryRow> mapInventory(JsonNode items) {
         List<InventoryRow> rows = new ArrayList<>();
         for (JsonNode n : items) {
@@ -364,5 +384,10 @@ public class ApiClient {
     }
 
     public record RechargeResult(BigDecimal balance, long txnId) {
+    }
+
+    public record CreditLevelRow(
+            int levelId, String levelName, BigDecimal discountRate,
+            boolean canOverdraft, BigDecimal overdraftLimit) {
     }
 }

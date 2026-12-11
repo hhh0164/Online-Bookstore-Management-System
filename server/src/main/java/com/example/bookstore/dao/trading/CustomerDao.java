@@ -81,6 +81,31 @@ public class CustomerDao {
                 PageHelper.offset(page, size));
     }
 
+    public List<Map<String, Object>> listCreditLevels() {
+        return jdbcTemplate.queryForList(
+                "SELECT level_id AS levelId, level_name AS levelName, "
+                        + "discount_rate AS discountRate, can_overdraft AS canOverdraft, "
+                        + "overdraft_limit AS overdraftLimit, description "
+                        + "FROM credit_level ORDER BY level_id");
+    }
+
+    public Optional<Map<String, Object>> findCreditLevel(int levelId) {
+        var list = jdbcTemplate.queryForList(
+                "SELECT level_id AS levelId, level_name AS levelName, "
+                        + "discount_rate AS discountRate, can_overdraft AS canOverdraft, "
+                        + "overdraft_limit AS overdraftLimit, description "
+                        + "FROM credit_level WHERE level_id = ?",
+                levelId);
+        return list.stream().findFirst();
+    }
+
+    public void updateCreditLevel(long customerId, int creditLevelId) {
+        jdbcTemplate.update(
+                "UPDATE customer SET credit_level_id = ? WHERE customer_id = ?",
+                creditLevelId,
+                customerId);
+    }
+
     public long insert(
             String loginId,
             String passwordHash,

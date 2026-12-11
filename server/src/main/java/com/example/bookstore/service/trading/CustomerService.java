@@ -46,6 +46,19 @@ public class CustomerService {
         return new PageData<>(customerDao.listTransactions(customerId, p, s), total, p, s);
     }
 
+    public List<Map<String, Object>> creditLevels() {
+        return customerDao.listCreditLevels();
+    }
+
+    @Transactional
+    public Map<String, Object> changeCreditLevel(long customerId, int creditLevelId) {
+        get(customerId);
+        customerDao.findCreditLevel(creditLevelId)
+                .orElseThrow(() -> new BusinessException("NOT_FOUND", "信用等级不存在"));
+        customerDao.updateCreditLevel(customerId, creditLevelId);
+        return get(customerId);
+    }
+
     @Transactional
     public Map<String, Object> recharge(
             long customerId, BigDecimal amount, Long operatorStaffId, String note) {
