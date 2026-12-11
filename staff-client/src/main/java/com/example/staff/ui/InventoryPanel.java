@@ -21,7 +21,8 @@ class InventoryPanel extends JPanel {
     private final JCheckBox lowOnly = new JCheckBox("仅低库存", false);
 
     InventoryPanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         model = new DefaultTableModel(new Object[] {"bookId", "ISBN", "书名", "库存", "安全库存"}, 0) {
             @Override
@@ -30,7 +31,7 @@ class InventoryPanel extends JPanel {
             }
         };
         var table = new JTable(model);
-        var top = new JPanel();
+        var top = StaffUi.bar();
         var refreshBtn = new JButton("刷新");
         refreshBtn.addActionListener(e -> reload());
         var scanBtn = new JButton("扫描低库存生成缺书");
@@ -64,7 +65,7 @@ class InventoryPanel extends JPanel {
         top.add(qty);
         top.add(adjustBtn);
         add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(StaffUi.wrap(table), BorderLayout.CENTER);
         reload();
     }
 

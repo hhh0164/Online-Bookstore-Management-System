@@ -3,20 +3,15 @@ package com.example.staff;
 import com.example.staff.api.ApiClient;
 import com.example.staff.ui.LoginDialog;
 import com.example.staff.ui.MainFrame;
-import com.formdev.flatlaf.FlatLightLaf;
-
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 public final class StaffClientApp {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
-                FlatLightLaf.setup();
-                UIManager.put("OptionPane.okButtonText", "确定");
-                UIManager.put("OptionPane.cancelButtonText", "取消");
+                com.example.staff.ui.StaffUi.install();
             } catch (Exception ignored) {
                 // use default L&F
             }

@@ -21,7 +21,8 @@ class OrderPanel extends JPanel {
     private final JTextField trackingField = new JTextField(12);
 
     OrderPanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         model = new DefaultTableModel(
                 new Object[] {"orderId", "单号", "顾客", "状态", "付款", "应付"}, 0) {
@@ -31,7 +32,7 @@ class OrderPanel extends JPanel {
             }
         };
         var table = new JTable(model);
-        var top = new JPanel();
+        var top = StaffUi.bar();
         var refreshBtn = new JButton("刷新待发货");
         refreshBtn.addActionListener(e -> reload());
         var shipBtn = new JButton("整单发货");
@@ -76,7 +77,7 @@ class OrderPanel extends JPanel {
         top.add(shipBtn);
         top.add(cancelBtn);
         add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(StaffUi.wrap(table), BorderLayout.CENTER);
         reload();
     }
 

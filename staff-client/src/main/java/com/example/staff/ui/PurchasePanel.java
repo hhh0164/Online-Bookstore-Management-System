@@ -22,7 +22,8 @@ class PurchasePanel extends JPanel {
     private long selectedPoId = -1;
 
     PurchasePanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         headerModel = new DefaultTableModel(new Object[] {"poId", "单号", "供应商", "状态", "金额"}, 0) {
             @Override
@@ -49,7 +50,7 @@ class PurchasePanel extends JPanel {
             }
         });
 
-        var top = new JPanel();
+        var top = StaffUi.bar();
         var refreshBtn = new JButton("刷新采购单");
         refreshBtn.addActionListener(e -> reloadHeaders());
         var receiveBtn = new JButton("整单到货（未收部分一次收完）");
@@ -58,8 +59,10 @@ class PurchasePanel extends JPanel {
         top.add(receiveBtn);
         add(top, BorderLayout.NORTH);
 
-        var split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(headerTable), new JScrollPane(itemTable));
+        var split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, StaffUi.wrap(headerTable), StaffUi.wrap(itemTable));
         split.setResizeWeight(0.4);
+        split.setBorder(null);
+        split.setOpaque(false);
         add(split, BorderLayout.CENTER);
         reloadHeaders();
     }

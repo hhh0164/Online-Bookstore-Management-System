@@ -24,7 +24,8 @@ class ShortagePanel extends JPanel {
     private final JComboBox<ApiClient.SupplierRow> supplierBox = new JComboBox<>();
 
     ShortagePanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         supplierBox.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
@@ -50,7 +51,8 @@ class ShortagePanel extends JPanel {
         };
         var table = new JTable(model);
 
-        var form = new JPanel(new GridLayout(2, 4, 6, 6));
+        var form = new JPanel(new GridLayout(2, 4, 8, 8));
+        form.setOpaque(false);
         var bookIdField = new JTextField(6);
         var qtyField = new JSpinner(new SpinnerNumberModel(5, 1, 9999, 1));
         var noteField = new JTextField(12);
@@ -78,7 +80,7 @@ class ShortagePanel extends JPanel {
         form.add(registerBtn);
         form.add(new JLabel(""));
 
-        var actions = new JPanel();
+        var actions = StaffUi.bar();
         var refreshBtn = new JButton("刷新 OPEN");
         refreshBtn.addActionListener(e -> reload());
         actions.add(refreshBtn);
@@ -110,7 +112,7 @@ class ShortagePanel extends JPanel {
         north.add(form, BorderLayout.CENTER);
         north.add(actions, BorderLayout.SOUTH);
         add(north, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(StaffUi.wrap(table), BorderLayout.CENTER);
         loadSuppliers();
         reload();
     }

@@ -26,7 +26,8 @@ class CustomerPanel extends JPanel {
     private final JComboBox<ApiClient.CreditLevelRow> creditLevelBox = new JComboBox<>();
 
     CustomerPanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         model = new DefaultTableModel(new Object[] {"customerId", "登录ID", "姓名", "余额", "信用等级"}, 0) {
             @Override
@@ -48,7 +49,7 @@ class CustomerPanel extends JPanel {
             }
         });
 
-        var top = new JPanel();
+        var top = StaffUi.bar();
         var rechargeSpinner = new JSpinner(new SpinnerNumberModel(100.0, 1.0, 100000.0, 50.0));
         var rechargeBtn = new JButton("为选中客户充值");
         rechargeBtn.addActionListener(e -> {
@@ -96,7 +97,7 @@ class CustomerPanel extends JPanel {
         top.add(creditLevelBox);
         top.add(creditBtn);
         add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(StaffUi.wrap(table), BorderLayout.CENTER);
         loadCreditLevels();
         reload();
     }

@@ -23,7 +23,8 @@ class BookPanel extends JPanel {
     private final JTextField priceField = new JTextField(6);
 
     BookPanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         model = new DefaultTableModel(new Object[] {"ID", "ISBN", "书名", "库存", "定价"}, 0) {
             @Override
@@ -32,12 +33,12 @@ class BookPanel extends JPanel {
             }
         };
         var table = new JTable(model);
-        var top = new JPanel();
+        var top = StaffUi.bar();
         top.add(keywordField);
         var searchBtn = new JButton("搜索");
         searchBtn.addActionListener(e -> reload());
         top.add(searchBtn);
-        var createBar = new JPanel();
+        var createBar = StaffUi.bar();
         createBar.add(new javax.swing.JLabel("ISBN"));
         createBar.add(isbnField);
         createBar.add(new javax.swing.JLabel("书名"));
@@ -73,7 +74,7 @@ class BookPanel extends JPanel {
         north.add(top, BorderLayout.NORTH);
         north.add(createBar, BorderLayout.SOUTH);
         add(north, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(StaffUi.wrap(table), BorderLayout.CENTER);
         reload();
     }
 

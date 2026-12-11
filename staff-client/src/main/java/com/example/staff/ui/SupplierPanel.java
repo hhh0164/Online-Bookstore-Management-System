@@ -26,7 +26,8 @@ class SupplierPanel extends JPanel {
     private final JTextField priceField = new JTextField(8);
 
     SupplierPanel(ApiClient api) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 0));
+        StaffUi.page(this);
         this.api = api;
         supplierModel = new DefaultTableModel(new Object[] {"supplierId", "名称", "电话"}, 0) {
             @Override
@@ -53,7 +54,7 @@ class SupplierPanel extends JPanel {
             }
         });
 
-        var top = new JPanel();
+        var top = StaffUi.bar();
         top.add(nameField);
         top.add(phoneField);
         var addBtn = new JButton("新增供应商");
@@ -68,7 +69,7 @@ class SupplierPanel extends JPanel {
         top.add(addBtn);
         top.add(refreshBtn);
 
-        var bookBar = new JPanel();
+        var bookBar = StaffUi.bar();
         bookBar.add(new javax.swing.JLabel("bookId"));
         bookBar.add(bookIdField);
         bookBar.add(new javax.swing.JLabel("供货价"));
@@ -96,8 +97,10 @@ class SupplierPanel extends JPanel {
         bookBar.add(linkBtn);
 
         var split = new JSplitPane(
-                JSplitPane.VERTICAL_SPLIT, new JScrollPane(supplierTable), new JScrollPane(bookTable));
+                JSplitPane.VERTICAL_SPLIT, StaffUi.wrap(supplierTable), StaffUi.wrap(bookTable));
         split.setResizeWeight(0.45);
+        split.setBorder(null);
+        split.setOpaque(false);
 
         var center = new JPanel(new BorderLayout());
         center.add(bookBar, BorderLayout.NORTH);
