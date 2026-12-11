@@ -12,7 +12,8 @@
 | R-AUTH-01 | 店员/顾客登录、Session、角色 | `staff`、`customer` | `/api/auth/**`、`/web/login`、`/web/register` | TC-B-AUTH-01 ~ 09 |
 | R-CUS-01 | 顾客注册、登录、个人信息 | `customer` | `/web/profile`、`/web/register`、`/api/customers` | TC-B-CUS-02、TC-B-AUTH-03/04 |
 | R-CUS-02 | 账户余额、信用等级、充值 | `customer`、`credit_level`、`account_transaction` | `/api/credit-levels`、`/api/customers/{id}/recharge`、`/api/customers/{id}/credit-level` | TC-B-CUS-01、TC-B-SHP-02 |
-| R-ORD-01 | 购物车、下单、库存不足生成缺书 | `orders`、`order_item`、`shortage_request` | `/web/cart/**`、`/web/checkout`、`/api/orders` | TC-B-CART-01/02/03、TC-B-ORD-01/02 |
+| R-ORD-01 | 购物车、下单、订单查询、取消 | `orders`、`order_item` | `/web/cart/**`、`/web/checkout`、`/api/orders` | TC-B-CART-01/02/03、TC-B-ORD-01/03/04 |
+| R-ORD-02 | 库存不足生成缺书 | `shortage_request` | 下单/结算 | TC-B-ORD-02 |
 | R-SHP-01 | 发货扣款、扣库存、发货单 | `orders`、`shipment`、`shipment_item`、`account_transaction` | `/api/orders/{id}/ship`、`/web/orders/{id}` | TC-B-SHP-01、TC-B-TX-01/02 |
 | R-SEC-01 | 登录鉴权、参数化 SQL、最小权限 | `staff`、`customer`、应用账户 | `/api/**`、`/web/**` | TC-B-AUTH-08/09、TC-B-SEC-01/02 |
 
@@ -108,9 +109,9 @@ sequenceDiagram
 | TC-B-CART-02 | R-ORD-01 | 打开 `/web/checkout` | 显示明细、合计、顾客信息 | 200，合计 287.00 | 通过 |
 | TC-B-CART-03 | R-ORD-01 | 提交结算 | 清空购物车并跳订单 | 302 `/web/orders/{id}`，cart 移除 | 通过 |
 | TC-B-ORD-01 | R-ORD-01 | 顾客提交订单 | 生成订单/明细 | 订单 CREATED | 通过 |
-| TC-B-ORD-02 | R-ORD-01 | 购买零库存书 2 本 | 生成订单和缺书 | 订单 CREATED；发货返回 `STOCK_NOT_ENOUGH` | 通过 |
+| TC-B-ORD-02 | R-ORD-02 | 购买零库存书 2 本 | 生成订单和缺书 | 订单 CREATED；发货返回 `STOCK_NOT_ENOUGH` | 通过 |
 | TC-B-ORD-03 | R-ORD-01 | 取消 CREATED 订单 | 订单 CANCELLED | 订单 2/5/6 CANCELLED | 通过 |
-| TC-B-ORD-04 | R-SHP-01 | 取消 SHIPPED 订单 | 拒绝 | `OrderServiceTest` 抛 `ORDER_NOT_SHIPPABLE` | 通过 |
+| TC-B-ORD-04 | R-ORD-01 | 取消 SHIPPED 订单 | 拒绝 | `OrderServiceTest` 抛 `ORDER_NOT_SHIPPABLE` | 通过 |
 | TC-B-SHP-01 | R-SHP-01 | 店员发货 | 扣款、扣库存、SHIPPED | 订单 1/4 `SHIPPED/PAID`；库存/余额/流水正确 | 通过 |
 | TC-B-SHP-02 | R-CUS-02 | 顾客余额不足且不可透支时发货 | 拒绝并回滚 | `ERROR 1644 credit limit exceeded`，事务回滚，无数据残留 | 通过 |
 | TC-B-TX-01 | R-SHP-01 | 库存不足发货 | 整笔回滚 | 订单仍 `CREATED/UNPAID`，无发货单/付款流水 | 通过 |
