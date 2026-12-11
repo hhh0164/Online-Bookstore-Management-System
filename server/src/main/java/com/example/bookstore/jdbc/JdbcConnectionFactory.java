@@ -20,7 +20,7 @@ public final class JdbcConnectionFactory {
     public static Connection open() throws SQLException, ClassNotFoundException {
         Class.forName("com.mysql.cj.jdbc.Driver");
         String url = env("BOOKSTORE_JDBC_URL", DEFAULT_URL);
-        String user = env("BOOKSTORE_DB_USER", "root");
+        String user = env("BOOKSTORE_DB_USER", "bookstore_app");
         String password = env("BOOKSTORE_DB_PASSWORD", "");
         if (password.isEmpty()) {
             throw new IllegalStateException(

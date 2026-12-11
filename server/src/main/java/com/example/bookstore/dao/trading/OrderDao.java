@@ -69,10 +69,6 @@ public class OrderDao {
                 orderId);
     }
 
-    public List<Map<String, Object>> listByCustomer(long customerId, int page, int size) {
-        return list(null, null, customerId, null, null, page, size);
-    }
-
     private QueryParts filter(
             String status, String paymentStatus, Long customerId, LocalDate from, LocalDate to) {
         StringBuilder sql = new StringBuilder();

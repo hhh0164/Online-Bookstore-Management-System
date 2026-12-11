@@ -19,6 +19,9 @@
 - [技术方案（架构与技术栈）](docs/技术方案.md)
 - [开发与运行指南](docs/开发与运行指南.md)
 - [测试计划与用例](docs/测试计划与用例.md)
+- [联调检查清单](docs/联调检查清单.md)
+- [性能测量记录](docs/性能测量记录.md)
+- [备份恢复记录](docs/备份恢复记录.md)
 - [项目协作约定（CLAUDE.md）](CLAUDE.md)
 - [课程设计指导书](<docs/数据库系统原理课程设计指导书删减版 .doc>)
 - [综合实验报告模板](docs/综合实验报告模板.docx)
@@ -43,9 +46,8 @@ start-bookstore.bat -Stop         # 停止脚本启动的服务
 
 ## 当前进度（成员 A）
 
-- `db/00`–`08`：建库、表结构、视图、供应链存储过程/触发器、种子与烟测脚本（实验 15）
+- `db/00`–`12`：建库、表结构、视图、供应链/交易域存储过程与触发器、种子、烟测与联调脚本
 - `server/`：供应链 REST + 顾客图书浏览（Thymeleaf）+ 店员 Session 登录 + 实验 16 JDBC 示例
-- `docs/成员A-刘经纬-报告素材.md`：第三～八章与测试/演示要点（正式报告后写，无需现在截图）
 - `staff-client/`：店员 Swing（登录 + 图书/库存/缺书/采购到货），`CookieManager` 调 `/api/**`
 
 ## 当前进度（成员 B）
@@ -66,8 +68,14 @@ java -jar staff-client/target/staff-client-0.1.0-SNAPSHOT.jar
 
 可选环境变量：`BOOKSTORE_API_URL`（默认 `http://localhost:8080`）。
 
-Navicat 执行顺序见 [db/README.md](db/README.md)。联调全链路需额外执行 `04_procedures_trading.sql`、`05_triggers_trading.sql`，可参考 `12_e2e_demo.sql`。JDBC 示例需设置环境变量 `BOOKSTORE_DB_PASSWORD` 后运行：
+Navicat 执行顺序见 [db/README.md](db/README.md)。联调全链路需额外执行 `04_procedures_trading.sql`、`05_triggers_trading.sql`，可参考 `12_e2e_demo.sql`。JDBC 示例需设置环境变量 `BOOKSTORE_DB_USER=bookstore_app` 和 `BOOKSTORE_DB_PASSWORD`（或在 JVM 参数中传入）后运行：
 
 ```text
 mvn -pl server exec:java -Dexec.mainClass=com.example.bookstore.jdbc.JdbcRawDemo
+```
+
+事务回滚示例（参数：bookId、数量）：
+
+```text
+mvn -pl server exec:java -Dexec.mainClass=com.example.bookstore.jdbc.JdbcStockTransactionDemo
 ```

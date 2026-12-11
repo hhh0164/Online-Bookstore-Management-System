@@ -62,6 +62,6 @@
 
 ## 当前环境
 
-- 本机 JDK 25，Maven 编译目标为 Java 21；JDK 21 暂未安装。已实测 Spring Boot 3.5.16 在 JDK 25 上可启动，后续若遇兼容性问题再安装 JDK 21。
+- 本机 JDK 25，Maven 编译目标为 Java 21；JDK 21 暂未安装。已实测 Spring Boot 3.5.0 在 JDK 25 上可启动，后续若遇兼容性问题再安装 JDK 21。
 - MySQL 8.0.46 正在运行；`bookstore` 库和 `bookstore_app`/`bookstore_ddl` 账号已由用户创建。
 - 后端默认端口 8080；MySQL 3306 只用于本机/内网，不提交真实口令。
