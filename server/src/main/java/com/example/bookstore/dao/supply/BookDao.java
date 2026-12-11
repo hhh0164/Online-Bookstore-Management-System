@@ -2,7 +2,6 @@ package com.example.bookstore.dao.supply;
 
 import com.example.bookstore.support.PageHelper;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
