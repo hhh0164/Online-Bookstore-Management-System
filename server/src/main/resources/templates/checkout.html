@@ -3,15 +3,43 @@
 <head th:replace="~{fragments/layout :: head(${title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container narrow">
-    <h1>结算</h1>
+<main class="container">
+    <h1>确认订单</h1>
     <p class="error" th:if="${error}" th:text="${error}"></p>
-    <form method="post" th:action="@{/web/checkout}">
-        <label>收货地址 <input type="text" name="shipAddress" required></label>
-        <label>联系人 <input type="text" name="contactName"></label>
-        <label>电话 <input type="text" name="contactPhone"></label>
+
+    <table class="data-table" th:if="${!#lists.isEmpty(cartLines)}">
+        <thead>
+        <tr><th>书名</th><th>单价</th><th>数量</th><th>小计</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${cartLines}">
+            <td th:text="${line.title}">title</td>
+            <td th:text="'¥' + ${line.price}">0.00</td>
+            <td th:text="${line.quantity}">1</td>
+            <td th:text="'¥' + ${line.amount}">0.00</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="total" th:if="${!#lists.isEmpty(cartLines)}">
+        合计：<strong th:text="'¥' + ${total}">0.00</strong>
+    </p>
+
+    <form method="post" th:action="@{/web/checkout}" class="checkout-form">
+        <label>收货地址
+            <input type="text" name="shipAddress"
+                   th:value="${customer != null ? customer.address : ''}" required>
+        </label>
+        <label>联系人
+            <input type="text" name="contactName"
+                   th:value="${customer != null ? customer.name : ''}">
+        </label>
+        <label>电话
+            <input type="text" name="contactPhone"
+                   th:value="${customer != null ? customer.phone : ''}">
+        </label>
         <button class="button" type="submit">提交订单</button>
     </form>
+    <p><a class="button secondary" th:href="@{/web/cart}">返回购物车</a></p>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
