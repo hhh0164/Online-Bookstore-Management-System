@@ -25,6 +25,22 @@
 
 快速开始：先按 [开发与运行指南](docs/开发与运行指南.md) 建库、启动后端和店员客户端。
 
+## Windows 一键启动
+
+```bat
+start-bookstore.bat
+```
+
+可选：
+
+```bat
+start-bookstore.bat -Build        # 强制重新构建
+start-bookstore.bat -NoClient     # 只启动后端
+start-bookstore.bat -Stop         # 停止脚本启动的服务
+```
+
+脚本说明见 [scripts/README.md](scripts/README.md)。需要先配置好 `application-local.yml` 并初始化数据库。
+
 ## 当前进度（成员 A）
 
 - `db/00`–`08`：建库、表结构、视图、供应链存储过程/触发器、种子与烟测脚本（实验 15）

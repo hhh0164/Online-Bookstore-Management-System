@@ -30,3 +30,6 @@ docs/成员A-刘经纬-报告素材.md
 # OS
 Thumbs.db
 .DS_Store
+
+# Runtime pid/log files
+.run/
