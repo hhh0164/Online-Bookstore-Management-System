@@ -5,14 +5,51 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container">
     <h1 th:text="${order.orderNo}">订单</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
     <p th:text="'状态：' + ${order.status} + ' / 付款：' + ${order.paymentStatus}"></p>
     <p th:text="'应付：¥' + ${order.payableAmount}"></p>
-    <h2>明细</h2>
-    <ul>
-        <li th:each="item : ${order.items}"
-            th:text="${item.title} + ' x ' + ${item.quantity} + ' = ¥' + ${item.amount}"></li>
-    </ul>
-    <p><a th:href="@{/web/orders}">返回列表</a></p>
+    <p th:text="'收货地址：' + ${order.shipAddress}"></p>
+
+    <h2>商品明细</h2>
+    <table class="data-table">
+        <thead>
+        <tr><th>书名</th><th>单价</th><th>数量</th><th>小计</th><th>已发</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${order.items}">
+            <td th:text="${item.title}">书名</td>
+            <td th:text="'¥' + ${item.unitPrice}">0.00</td>
+            <td th:text="${item.quantity}">1</td>
+            <td th:text="'¥' + ${item.amount}">0.00</td>
+            <td th:text="${item.shippedQty}">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>发货记录</h2>
+    <p class="tip" th:if="${#lists.isEmpty(order.shipments)}">尚未发货</p>
+    <table class="data-table" th:if="${!#lists.isEmpty(order.shipments)}">
+        <thead>
+        <tr><th>发货单号</th><th>发货时间</th><th>承运商</th><th>运单号</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${order.shipments}">
+            <td th:text="${s.shipmentNo}">SH...</td>
+            <td th:text="${s.shipDate}">2026-01-01</td>
+            <td th:text="${s.carrier}">-</td>
+            <td th:text="${s.trackingNo}">-</td>
+            <td th:text="${s.status}">SHIPPED</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <form method="post" th:action="@{/web/orders/{id}/cancel(id=${order.orderId})}"
+          th:if="${order.status == 'CREATED'}" class="inline-form">
+        <button type="submit" class="button secondary">取消订单</button>
+    </form>
+    <p><a class="button secondary" th:href="@{/web/orders}">返回列表</a></p>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>

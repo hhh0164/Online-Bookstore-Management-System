@@ -4,6 +4,7 @@ import com.example.staff.StaffClientApp;
 import com.example.staff.api.ApiClient;
 
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -43,12 +44,37 @@ class OrderPanel extends JPanel {
             long orderId = ((Number) model.getValueAt(row, 0)).longValue();
             Async.run(
                     () -> api.shipOrder(orderId, carrierField.getText(), trackingField.getText()),
-                    r -> StaffClientApp.showInfo("发货成功 shipmentId=" + r.shipmentId()));
+                    r -> {
+                        StaffClientApp.showInfo("发货成功 shipmentId=" + r.shipmentId());
+                        reload();
+                    });
+        });
+        var cancelBtn = new JButton("取消订单");
+        cancelBtn.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row < 0) {
+                StaffClientApp.showError("请选择订单");
+                return;
+            }
+            long orderId = ((Number) model.getValueAt(row, 0)).longValue();
+            int choice = JOptionPane.showConfirmDialog(
+                    this, "确认取消订单 " + orderId + "？", "取消订单",
+                    JOptionPane.OK_CANCEL_OPTION);
+            if (choice != JOptionPane.OK_OPTION) {
+                return;
+            }
+            Async.run(
+                    () -> {
+                        api.cancelOrder(orderId);
+                        return api.listOrders("CREATED", null);
+                    },
+                    this::fill);
         });
         top.add(refreshBtn);
         top.add(carrierField);
         top.add(trackingField);
         top.add(shipBtn);
+        top.add(cancelBtn);
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
         reload();

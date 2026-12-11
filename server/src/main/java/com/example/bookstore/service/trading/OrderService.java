@@ -47,6 +47,7 @@ public class OrderService {
                 .orElseThrow(() -> new BusinessException("NOT_FOUND", "订单不存在"));
         Map<String, Object> data = new LinkedHashMap<>(header);
         data.put("items", orderDao.findItems(orderId));
+        data.put("shipments", orderDao.findShipments(orderId));
         return data;
     }
 
@@ -90,6 +91,10 @@ public class OrderService {
 
     @Transactional
     public void cancel(long orderId) {
+        Map<String, Object> detail = detail(orderId);
+        if (!"CREATED".equals(detail.get("status"))) {
+            throw new BusinessException("ORDER_NOT_SHIPPABLE", "当前订单状态不允许取消");
+        }
         procedures.cancelOrder(orderId);
     }
 

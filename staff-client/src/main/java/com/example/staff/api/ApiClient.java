@@ -205,6 +205,10 @@ public class ApiClient {
                 data.get("paymentStatus").asText());
     }
 
+    public void cancelOrder(long orderId) throws IOException, InterruptedException {
+        post("/api/orders/" + orderId + "/cancel", Map.of());
+    }
+
     public void createSupplier(String name, String phone) throws IOException, InterruptedException {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", name);

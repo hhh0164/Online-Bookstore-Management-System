@@ -61,6 +61,14 @@ public class OrderDao {
                 orderId);
     }
 
+    public List<Map<String, Object>> findShipments(long orderId) {
+        return jdbcTemplate.queryForList(
+                "SELECT shipment_id AS shipmentId, shipment_no AS shipmentNo, "
+                        + "ship_date AS shipDate, carrier, tracking_no AS trackingNo, status "
+                        + "FROM shipment WHERE order_id = ? ORDER BY shipment_id",
+                orderId);
+    }
+
     public List<Map<String, Object>> listByCustomer(long customerId, int page, int size) {
         return list(null, null, customerId, null, null, page, size);
     }
