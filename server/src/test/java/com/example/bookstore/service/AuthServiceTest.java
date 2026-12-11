@@ -67,4 +67,14 @@ class AuthServiceTest {
                 () -> authService.login("missing", "x", new MockHttpServletRequest()));
         assertEquals("UNAUTHORIZED", ex.getCode());
     }
+
+    @Test
+    void treatsSqlInjectionLikeLoginIdAsNormalInput() {
+        String malicious = "admin' OR '1'='1";
+        when(staffDao.findByLoginId(malicious)).thenReturn(Optional.empty());
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> authService.login(malicious, "x", new MockHttpServletRequest()));
+        assertEquals("UNAUTHORIZED", ex.getCode());
+    }
 }
