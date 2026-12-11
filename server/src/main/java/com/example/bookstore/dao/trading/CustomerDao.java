@@ -106,6 +106,14 @@ public class CustomerDao {
                 customerId);
     }
 
+    public void updateProfile(
+            long customerId, String name, String address, String phone, String email) {
+        jdbcTemplate.update(
+                "UPDATE customer SET name = ?, address = ?, phone = ?, email = ? "
+                        + "WHERE customer_id = ?",
+                name, address, phone, email, customerId);
+    }
+
     public long insert(
             String loginId,
             String passwordHash,

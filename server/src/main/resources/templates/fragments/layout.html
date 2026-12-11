@@ -12,7 +12,14 @@
         <a class="brand" th:href="@{/web/books}">网上书店</a>
         <nav>
             <a th:href="@{/web/books}">图书浏览</a>
-            <a th:href="@{/web/login}">顾客登录</a>
+            <a th:if="${session.customerId == null}" th:href="@{/web/login}">顾客登录</a>
+            <a th:if="${session.customerId != null}" th:href="@{/web/cart}">购物车</a>
+            <a th:if="${session.customerId != null}" th:href="@{/web/orders}">我的订单</a>
+            <a th:if="${session.customerId != null}" th:href="@{/web/profile}">个人信息</a>
+            <form th:if="${session.customerId != null}" method="post" th:action="@{/web/logout}"
+                  class="inline-form">
+                <button type="submit" class="link-button">退出</button>
+            </form>
         </nav>
     </div>
 </header>

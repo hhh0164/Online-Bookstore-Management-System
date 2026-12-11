@@ -60,6 +60,17 @@ public class CustomerService {
     }
 
     @Transactional
+    public Map<String, Object> updateProfile(
+            long customerId, String name, String address, String phone, String email) {
+        if (name == null || name.isBlank()) {
+            throw new BusinessException("VALIDATION_ERROR", "姓名不能为空");
+        }
+        get(customerId);
+        customerDao.updateProfile(customerId, name.trim(), address, phone, email);
+        return get(customerId);
+    }
+
+    @Transactional
     public Map<String, Object> recharge(
             long customerId, BigDecimal amount, Long operatorStaffId, String note) {
         if (amount == null || amount.signum() <= 0) {
