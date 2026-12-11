@@ -19,13 +19,11 @@ import java.awt.Insets;
 
 public class LoginDialog extends JDialog {
 
-    private final ApiClient api;
     private ApiClient.StaffUser user;
     private boolean succeeded;
 
     public LoginDialog(Frame owner, ApiClient api) {
         super(owner, "店员登录", true);
-        this.api = api;
         setSize(420, 280);
         setResizable(false);
         setLocationRelativeTo(owner);
