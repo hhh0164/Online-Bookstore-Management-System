@@ -33,3 +33,5 @@ Thumbs.db
 
 # Runtime pid/log files
 .run/
+
+image/
