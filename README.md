@@ -13,7 +13,7 @@
 
 ## 文档
 
-> 提交附件见 [submission/README.md](submission/README.md)；不提交的内部文档在 `docs/internal/`。
+> 提交附件在 `submission/` 目录；不提交的内部文档在 `docs/internal/`。
 
 - [团队分工方案](docs/internal/团队分工方案.md)
 - [数据库设计](docs/internal/数据库设计.md)

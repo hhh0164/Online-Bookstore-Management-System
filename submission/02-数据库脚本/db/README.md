@@ -1,41 +1,37 @@
-# 书店数据库脚本（实验 15）
+# 书店数据库脚本
+
+库名：`bookstore`。字符集 `utf8mb4`，排序规则 `utf8mb4_0900_ai_ci`。
+
+存储过程和触发器脚本含 `DELIMITER`，在 Navicat 或 MySQL 客户端中执行。
 
 ## 执行顺序
 
-在 Navicat 或 MySQL 客户端中依次执行（存储过程/触发器含 `DELIMITER`，不要用 Spring `spring.sql.init` 自动跑）：
+1. `00_create_database.sql`：建库，执行一次，需要 CREATE 权限
+2. `01_schema.sql`：建表
+3. `02_constraints_indexes.sql`：外键、CHECK、唯一索引和普通索引
+4. `03_views.sql`：视图
+5. `04_procedures.sql`：供应链存储过程
+6. `04_procedures_trading.sql`：交易域存储过程
+7. `05_triggers.sql`：供应链触发器
+8. `05_triggers_trading.sql`：交易域触发器
+9. `06_seed.sql`：信用等级、账号和基础数据
 
-1. `00_create_database.sql`（仅需一次，需 CREATE 权限）
-2. `01_schema.sql`
-3. `02_constraints_indexes.sql`
-4. `03_views.sql`
-5. `04_procedures.sql`
-6. `04_procedures_trading.sql`（交易域，成员 B 主责，联调需要）
-7. `05_triggers.sql`
-8. `05_triggers_trading.sql`
-9. `06_seed.sql`
+清空后重建时，先执行 `07_rollback.sql`，再从 `01_schema.sql` 执行到 `06_seed.sql`。
 
-验证与报告素材（可选，按编号执行）：
+## 验证脚本
 
-- `08_smoke_test.sql` — 烟测
-- `11_trigger_regression.sql` — 触发器/缺书累加回归
-- `12_e2e_demo.sql` — 交易 E2E 快速路径（下单 → `sp_add_stock` → 发货）
-- `12_e2e_purchase_chain.sql` — 完整路径（下单 → 采购 → 到货 → 发货）
-- `09_performance_samples.sql` — 性能 `EXPLAIN ANALYZE`（结果填 `docs/性能测量记录.md`）
-- `10_backup_restore_notes.md` — 备份恢复步骤（记录填 `docs/备份恢复记录.md`）
+- `08_smoke_test.sql`：缺书累加，以及扣库存、加库存
+- `11_trigger_regression.sql`：第 5 名作者、重复 OPEN 缺书应被拒绝
+- `12_e2e_demo.sql`：下单、补库存、发货
+- `12_e2e_purchase_chain.sql`：下单、采购、到货、发货
+- `09_performance_samples.sql`：性能测量用的 `EXPLAIN ANALYZE`，结果见 `submission/05-执行计划/性能测量记录.docx`
+- `10_backup_restore_notes.docx`：备份与恢复步骤，实测结果见 `submission/06-备份恢复证据/备份恢复记录.docx`
 
-开发环境重建：`07_rollback.sql` 后再从 `01` 开始。
+## 跨域对象
 
-## 联调约定（成员 B）
-
-交易域表与种子在 `01`/`06` 中已包含基线，便于外键与 `shortage_request.customer_id` 联调。
-
-成员 A 冻结的跨域接口：
+交易域表和种子已包含在 `01_schema.sql`、`06_seed.sql` 中。供应链对外提供：
 
 - 视图 `v_book_stock`
 - 存储过程 `sp_deduct_stock`、`sp_add_stock`、`sp_register_shortage`
 
-成员 B 在应用层调用上述过程；交易域存储过程/触发器见 `04_procedures_trading.sql`、`05_triggers_trading.sql`。
-
-## 个人联调库
-
-可与队友共用库名 `bookstore`，或在本地使用 `bookstore_a` 等别名：复制 `00_create_database.sql` 中的库名后整套脚本一致替换即可。
+交易域存储过程和触发器分别在 `04_procedures_trading.sql`、`05_triggers_trading.sql`。

@@ -14,8 +14,7 @@ ON DUPLICATE KEY UPDATE
   overdraft_limit = VALUES(overdraft_limit),
   description = VALUES(description);
 
--- 店员 admin（口令见开发指南，此处为 BCrypt 占位哈希，对应演示口令 admin123）
--- 演示口令 admin123（BCrypt，报告与仓库均不写明文口令时可写「见种子脚本哈希」）
+-- 店员 admin，口令哈希对应演示口令 admin123
 INSERT INTO staff (login_id, password_hash, name, role, status) VALUES
 ('admin', '$2b$10$RevYZ/QfGK6jesadhB8tcuqLfT8rD/9nab3ENq5CDkb..hWoeI6Iu', '系统管理员', 'ADMIN', 1)
 ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), name = VALUES(name);
