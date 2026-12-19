@@ -25,7 +25,6 @@
 - `12_e2e_demo.sql`：下单、补库存、发货
 - `12_e2e_purchase_chain.sql`：下单、采购、到货、发货
 - `09_performance_samples.sql`：性能测量用的 `EXPLAIN ANALYZE`，结果见 `submission/05-执行计划/性能测量记录.docx`
-- `10_backup_restore_notes.docx`：备份与恢复步骤，实测结果见 `submission/06-备份恢复证据/备份恢复记录.docx`
 
 ## 跨域对象
 
