@@ -19,17 +19,17 @@
 - [数据库设计](docs/internal/数据库设计.md)
 - [接口约定](docs/internal/接口约定.md)
 - [技术方案（架构与技术栈）](docs/internal/技术方案.md)
-- [开发与运行指南](submission/07-运行部署说明/开发与运行指南.md)
+- [开发与运行指南](submission/07-运行部署说明/开发与运行指南.docx)
 - [测试计划与用例](docs/internal/测试计划与用例.md)
 - [综合实验报告（Markdown）](docs/综合实验报告.md)
 - [综合实验报告（Word）](docs/综合实验报告.docx)
-- [性能测量记录](submission/05-执行计划/性能测量记录.md)
-- [备份恢复记录](submission/06-备份恢复证据/备份恢复记录.md)
+- [性能测量记录](submission/05-执行计划/性能测量记录.docx)
+- [备份恢复记录](submission/06-备份恢复证据/备份恢复记录.docx)
 - [项目协作约定（CLAUDE.md）](CLAUDE.md)
 - [课程设计指导书](<docs/internal/数据库系统原理课程设计指导书删减版 .doc>)
 - [综合实验报告模板](docs/internal/综合实验报告模板.docx)
 
-快速开始：先按 [开发与运行指南](submission/07-运行部署说明/开发与运行指南.md) 建库、启动后端和店员客户端。
+快速开始：先按 [开发与运行指南](submission/07-运行部署说明/开发与运行指南.docx) 建库、启动后端和店员客户端。
 
 ## 可用账号（演示环境）
 
